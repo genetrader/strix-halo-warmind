@@ -1,0 +1,78 @@
+# Warmind 1214 on three Strix Halo machines
+
+**1,028.72 tokens/s on cold retrieval · 39.60 tokens/s solo decode · 50.48 tokens/s across three streams**
+
+One hybrid engine configuration produced those results on separate tests. A cold Python source prompt reached **888.48 tokens/s**. Prompt content and length both changed, so these two runs cannot isolate the cause of the difference.
+
+> **What you can reproduce here**  
+> Generate [role-specific launch arguments](runtime/README.md) for prepared artifacts and run the [benchmark client](bench.py) against a compatible service. A clean installation also needs the custom HIP engine, its matching runtime and weight preparation tools, the prepared weights, the DSpark helper and the serving stack. These measurements are a reference for implementers. Installing the model alone does not reproduce them.
+
+## Hardware and data flow
+
+Three 128 GB AMD Strix Halo systems each share memory between CPU and GPU. Each machine must fit its assigned weights, cache and workspace locally. The tested setup used a 2 TB NVMe drive per node.
+
+```text
+BOSGAME M5                  GMKtec EVO X2                 BOSGAME M5
+front stage  <---- USB4 ---->  hub + worker  <---- USB4 ---->  second worker
+layers 0–10                     └────── layers 11–39 split across GPUs ──────┘
+```
+
+1. Connect each M5 directly to a separate USB4 port on the EVO. Keep a separate management network. This layout requires two working host-to-host links. The test path did not use a direct M5-to-M5 connection.
+2. On Linux, inspect `ip -br link` and `ip -br address`. Verify routes to each peer with `ip route get "$PEER"`. Use each peer’s USB4 address and confirm the intended interface. Measure throughput both ways with `iperf3` on an idle cluster. Cable ratings alone do not establish negotiated speed or TCP performance.
+3. Match the engine, weights and draft helper across nodes. Check the [runtime manifest and argument generator](runtime/README.md) before launching. Verify memory headroom and that both worker links carry traffic while processing a request.
+4. Enable one 262,144-token context for the long retrieval test. Reserve space for the response and chat template. Test short requests first. Three simultaneous near-limit contexts require independent validation.
+
+## Engine recipe · trial 933
+
+The main checkpoint was [Warmind 1214](https://huggingface.co/jcartu/WARMIND-1214), a modified DeepSeek V4.1 Flash model. Native mixed precision here means FP8 E4M3 for many dense projections, MXFP4 with block scales for routed experts and a BF16 output head. The runtime uses 8-bit activations in some paths. It keeps the original expert codes and scales when rearranging data for the GPU. DSpark proposes five tokens per step for target verification.
+
+| Component | Tested configuration |
+| --- | --- |
+| Front stage | 11 layers, eligible 4,096-token prefill blocks, one-chunk expert prefetch, 512-byte padding |
+| Downstream workers | 29 layers, separate prefill and decode layouts, masked gate loads, eight-batch expert scheduling, one-chunk gate prefetch, parallel down reduction, 256-byte row padding |
+| USB4 transport | 512 KiB peer forwarding chunks, dedicated forwarding thread on EVO, 2,500 µs spin setting |
+| Downstream decode | Staged transfers, 27 KiB exchanges and local recomputation |
+
+These settings describe custom engine code. Generic model servers may have no equivalent switches. The front and downstream stages form a hybrid pipeline. A separate three-way tensor parallel experiment appears below.
+
+## Run the measurements
+
+Use Python 3.10 or later with the standard library. Set `CHAT_URL` to the full chat completions endpoint of a trusted test server and `MODEL_ID` to its served model name. This client expects an endpoint that needs no credentials. The server must report cached token counts and expose `strix.prefill_ms` for cold tests. Use compatible streaming events with usage and a final `[DONE]` marker.
+
+Start with an empty cache namespace for each cold workload. Keep prompt reuse disabled for the short decode requests. The original decode runs enabled the custom engine’s `slab-bench` mode. The client cannot set this server-side option. Use the same model and launch configuration throughout.
+
+```bash
+python3 bench.py python --endpoint "$CHAT_URL" --model "$MODEL_ID" --corpus public-source.txt
+python3 bench.py decode --endpoint "$CHAT_URL" --model "$MODEL_ID"
+python3 bench.py retrieval --endpoint "$CHAT_URL" --model "$MODEL_ID"
+python3 bench.py decode --endpoint "$CHAT_URL" --model "$MODEL_ID"
+```
+
+- **Python** sends the first 320,000 characters of your corpus to the endpoint. Use public text only. The reference assembled Python standard library files in filename order, skipping names starting with an underscore and prepending a newline, `### filename` and another newline per file. Library versions can change the result. Save the prompt digest and input count with your measurements.
+- **Retrieval** asks for an early code after a long repeated phrase. The reference took 254.75 seconds to prefill 262,066 uncached tokens. Both cold tests require the expected answer and calculate tokens/s from server prefill time. They exclude model startup, generation and client overhead. A false `reference_length` flags a different token count.
+- **Decode** runs three individual Python tasks, then the first two together, then all three together. Each response must use 256 generated tokens at temperature zero. The client compares concurrent reasoning and answer hashes with the corresponding solo hashes. Compare the three hashes across runs as well. Matching outputs test consistency on these cases, without establishing general coding quality.
+
+For each simultaneous group, divide 255 times the number of requests by the seconds from the earliest first output event through the latest last event. This estimate includes the time slower streams take to finish. It excludes time to first output. Stream events can contain several tokens. Solo speed is the arithmetic mean of the three solo rates.
+
+| Decode pass | Solo | Two combined | Three combined |
+| --- | ---: | ---: | ---: |
+| Before cold retrieval | 39.60 | 48.46 | 50.61 |
+| After cold retrieval | 39.60 | 48.85 | 50.35 |
+| Mean from unrounded rates | **39.60** | **48.65** | **50.48** |
+
+## Cache and scheduling checks
+
+Three follow-ups with different suffixes reused 261,633 prompt tokens each before and after a worker restart. The restart loaded the baseline serving build on the same powered-on machines. The three answers matched across builds. This demonstrates reuse for an unchanged prefix across that restart. It leaves power-cycle recovery and edits early in the prompt untested.
+
+In a separate staggered test, two 256-token requests remained active while a 64-token request finished and a new 96-token request entered. The replacement began streaming 0.921 seconds after submission. All four outputs matched the equivalent solo runs. Overlapping streams show admission during generation. They do not establish that every GPU operation ran as a fused batch.
+
+## Why the fastest numbers belong to different tests
+
+| Experiment | Solo | Three combined through final output | Three while all active |
+| --- | ---: | ---: | ---: |
+| 933 hybrid, streaming client | 39.60 | 50.48 | — |
+| 941 hybrid, direct lane exchange | 39.97 | 51.01 | — |
+| 959 TP3, short cached histories | 28.65 | 52.94 | 54.55 |
+| 959 TP3, near 256K cached histories | 26.46 | 38.36 | 41.44 |
+
+Trial 941 averaged two rounds of a decode-only comparison. Trial 959 measured the internal scheduler, excluding HTTP and prefill. The “all active” column ends when the first stream finishes. Neither trial establishes the 933 cold prefill rate with its own decode results. For a fair comparison, publish both prompt lengths, cache hits, full-group duration, engine revision and correctness checks alongside throughput.

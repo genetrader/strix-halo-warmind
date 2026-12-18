@@ -1,0 +1,23 @@
+# Runtime reference for trial 933
+
+This tool prints the command for one role. It does not install software or change the machine. The three original executable SHA-256 digests are in [plan.py](plan.py). They were checked against the benchmark artifacts. A rebuild may have a different digest.
+
+Run from an already prepared Linux sandbox. These are documentation addresses. Replace them with the hub addresses on the two separate USB4 networks.
+
+```sh
+python3 plan.py hub 192.0.2.1
+python3 plan.py peer 198.51.100.1
+python3 plan.py front 192.0.2.1
+```
+
+Add `--check-engine` to verify a local `./cut933` against the exact role. The command uses loopback HTTP. Keep the worker transport isolated on trusted direct links. Do not expose the inference or rank ports to the Internet.
+
+## What the sandbox must supply
+
+- Ubuntu 24.04 LTS, kernel 7.0.0-44-generic in the measured run, gfx1151 with the ROCm 7 HIP runtime, and the respective custom executable. The hub and peer binaries differ.
+- The compatible model view in `weights/WARMIND-1214.gguf` (logical length 365,713,686,528 bytes), prepared FP8 tensors under `wm-fp8`, the role-specific expert shards and auxiliary files. Logical file length alone cannot verify populated data. Never manufacture a blank or truncated file to match it.
+- The draft helper on the front, a compatible vocabulary, and `weights/WARMIND-1214-DSpark.gguf` (7,966,294,016 bytes) on the front and hub. The hub uses rank-zero draft placement. The CLI policy reads `fixed:4` and the custom hub's draft-depth file held 5. These settings belong to this specific engine.
+- A fresh shared stage authentication file named `stage.token` provisioned privately, the compatible cache identity in `WM_CACHE_TAG`, and independent writable cache directories. Never copy a different model's cached state. The measured environment had `wm-mode` set to 18 and both prompt row files set to 2048.
+- The original base feature markers and the additional benchmark markers printed by the tool. Start the draft helper, hub, peer, then front. The harness applied the additional markers once the workers were live. The front also had `slab-bench` during Python and coding speed measurements, removed for the cold long retrieval. Python validation used `sample230` and `wm-audit-on` on both downstream ranks. The split and binary hashes stayed fixed across those tests.
+
+The engine, helper, weight conversion and base sandbox are still required separately. The commands describe the measured deployment with portable paths. They have not been validated on a clean installation. The benchmark client in the parent directory can exercise an existing compatible endpoint independently.
