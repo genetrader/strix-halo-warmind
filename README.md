@@ -75,4 +75,21 @@ In a separate staggered test, two 256-token requests remained active while a 64-
 | 959 TP3, short cached histories | 28.65 | 52.94 | 54.55 |
 | 959 TP3, near 256K cached histories | 26.46 | 38.36 | 41.44 |
 
-Trial 941 averaged two rounds of a decode-only comparison. Trial 959 measured the internal scheduler, excluding HTTP and prefill. The “all active” column ends when the first stream finishes. Neither trial establishes the 933 cold prefill rate with its own decode results. For a fair comparison, publish both prompt lengths, cache hits, full-group duration, engine revision and correctness checks alongside throughput.
+Trial 941 averaged two rounds of a decode-only comparison. Trial 959 measured the internal scheduler, excluding HTTP and prefill. The “all active” column ends when the first stream finishes. Trial 964 below tests the same 941 binaries with direct lane exchange enabled across the full workload sequence. For a fair comparison, publish both prompt lengths, cache hits, full-group duration, engine revision and correctness checks alongside throughput.
+
+
+## Follow-up test with the faster decode variant
+
+Trial 964 used the three binaries from 941 with direct lane exchange active, the same hybrid split and a different order of filler words for a cold retrieval prompt. It matched all 16 coding output hashes and all eight sampled Python hashes. Each of three follow-ups reused 261,633 tokens.
+
+| Measurement in tokens/s | 933 | 964 |
+| --- | ---: | ---: |
+| Cold retrieval, 262,066 tokens | 1,028.72 | 1,027.35 |
+| Cold Python, 75,785 tokens | 888.48 | 881.17 |
+| Solo decode, mean | 39.60 | 39.60 |
+| Two streams, total | 48.65 | 48.28 |
+| Three streams, total | 50.48 | 50.17 |
+
+The 964 three-stream passes reached 50.05 and 50.29 before and after retrieval. The faster 51.01 from the shorter 941 experiment did not repeat here. Retain 933 as the reference recipe. These short comparisons cannot resolve differences smaller than ordinary run-to-run variation.
+
+[Pipeline timing measurements](runtime/prefill.md) show where the remaining prefill time goes. A 1,500-token/s pipeline needs both stages to stay below 683 ms per 1,024 tokens on average. During retrieval the front alone used 937 ms and downstream compute including peer waits used 804 ms in trial 964. Even removing receive and forwarding time leaves both stages above budget.
