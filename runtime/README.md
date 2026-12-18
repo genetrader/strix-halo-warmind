@@ -35,3 +35,17 @@ python3 runtime/check_layout.py peer /path/to/peer
 [Layout inventory](layout.json) records relative names and logical byte lengths from the three shared benchmark sandboxes. The checker matched 117 front, 177 hub and 248 peer entries on the original machines. It follows symlinks and inspects metadata only. A matching size cannot detect changed bytes or unpopulated sparse extents. Verify the original checkpoint independently. A mismatch flags a difference from this environment. Some files support other experiments and may be unused in a particular forward pass.
 
 The inventory excludes private session data, keys, model contents, caches, temporary files, executable binaries and machine-specific paths. It cannot generate shards. Use the engine's own preparation tools when available.
+
+## Check both USB4 paths on Linux
+
+Run [check_usb4.py](check_usb4.py) at each end during a sustained request. Substitute the local interface name and the remote USB4 IPv4 address. Repeat on the second hub interface with its own peer.
+
+```sh
+ip -br -4 address
+python3 runtime/check_usb4.py thunderbolt0 --peer "$PEER" --seconds 10
+ss -tn
+```
+
+The script reads Linux sysfs and performs a route lookup. It sends no test traffic. Check carrier, lane count and speed in each direction. The reference cluster negotiated two 10 Gb/s lanes each way at all four endpoints. The 20 Gb/s raw rate includes protocol overhead. Observed rates include all interface traffic during the sample and can be zero between bursts.
+
+Both hub links here share a link-local subnet. An ordinary route lookup picks the first interface for both peers. The engine binds the second connection to the second device. If `unbound_matches` is false, check the socket scope in `ss -tn` and compare counters at both ends before diagnosing a routing issue. For a new setup, distinct subnets per cable simplify route selection.
