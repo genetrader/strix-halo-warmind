@@ -1,8 +1,8 @@
+![Warmind 1214 on three AMD Strix Halo PCs linked over USB4. Trial 994 measured 1,041.75 tokens/s for cold retrieval, 903.60 for cold Python, 39.56 for solo decode and 50.40 total across three streams.](assets/warmind-1214.png)
+
 # Warmind 1214 on three Strix Halo machines
 
-**1,041.75 tokens/s cold retrieval · 39.56 tokens/s solo decode · 50.40 tokens/s across three streams**
-
-[Trial 994](runtime/prefill.md#trial-994) measured these workloads separately on one three-node configuration. Cold prefill took 251.56 seconds for 262,066 retrieval tokens. A 75,785-token Python prompt reached 903.60 tokens/s. Prompt content and length both changed. Decode used short coding tasks, with 256 generated tokens per request.
+[Trial 994](runtime/prefill.md#trial-994) used one hybrid configuration for four separate workloads. Cold retrieval took 251.56 seconds for 262,066 tokens. The Python prompt contained 75,785 tokens. Each coding request generated 256 tokens. The three-stream rate includes the time until the last request finished.
 
 The launch manifest describes trial 933. The latest results require the [wider worker batches](runtime/prefill.md#combining-expert-batches-while-splitting-projections), query and scratch reuse, and updated transfer buffers described in the engineering notes.
 
