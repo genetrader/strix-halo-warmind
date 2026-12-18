@@ -73,3 +73,18 @@ The first 16 full retrieval blocks in 992 saved 29 ms of front compute per block
 Trial 993 changed the front to retain two 160 MiB buffers. Each holds 2,048 rows of four 5,120-element FP32 streams. Return a buffer to the pool only after its socket write completes. Overwrite it fully and synchronize the GPU copy before reading it. The front also allocated the top-k payload once and copied each row of indices contiguously after its count, preserving the little-endian wire format. The serialization check passed 36 byte comparisons. These changes require a custom build.
 
 The front reused buffers 32 times across the 17 full Python blocks. Average export time fell from 104.23 to 41.52 ms per 4,096 tokens, with savings on all 17 blocks. The full Python prompt finished 0.76 seconds sooner. All eight sampled Python hashes and eight coding outputs matched. A repeat is needed to estimate the end-to-end gain.
+
+
+## Trial 994
+
+The binaries from trial 993 were tested on the full sequence of workloads. All rates are tokens/s. Decode averages two coding passes, one before and one after long retrieval. The three-stream column is aggregate throughput including drain.
+
+| Trial | Cold retrieval | Cold Python | Solo | Two total | Three total |
+|---|---:|---:|---:|---:|---:|
+| 992 | 1,029.73 | 894.97 | 39.57 | 48.46 | 50.55 |
+| 994 | 1,041.75 | 903.60 | 39.56 | 48.48 | 50.40 |
+| Target | 1,500 | 1,500 | 50 | — | 75 |
+
+The 262,066-token cold retrieval returned the expected code in 251.56 seconds of prefill, 2.94 seconds faster than 992. The repeated filler words were reordered to avoid a prefix cache hit. Each build had one long run. Across two cold Python runs per build, prefill increased from 895.30 to 903.37 tokens/s. Front export time fell from 104.40 to 40.75 ms per full block. Decode stayed close to the previous range.
+
+All 16 coding outputs and eight sampled Python hashes matched the reference. In a staggered test a fourth request joined two ongoing streams, with its first event after 0.93 seconds. Each of three retrieval follow-ups reused 261,633 tokens, both before and after restarting the workers on the older service build. All three answers matched across the restart. This checks specific workloads and cache compatibility. It does not establish general model quality or a 50-token/s rate at 262K context.

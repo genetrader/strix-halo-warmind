@@ -1,8 +1,10 @@
 # Warmind 1214 on three Strix Halo machines
 
-**1,028.72 tokens/s on cold retrieval · 39.60 tokens/s solo decode · 50.48 tokens/s across three streams**
+**1,041.75 tokens/s cold retrieval · 39.56 tokens/s solo decode · 50.40 tokens/s across three streams**
 
-One hybrid engine configuration produced those results on separate tests. A cold Python source prompt reached **888.48 tokens/s**. Prompt content and length both changed, so these two runs cannot isolate the cause of the difference.
+[Trial 994](runtime/prefill.md#trial-994) measured these workloads separately on one three-node configuration. Cold prefill took 251.56 seconds for 262,066 retrieval tokens. A 75,785-token Python prompt reached 903.60 tokens/s. Prompt content and length both changed. Decode used short coding tasks, with 256 generated tokens per request.
+
+The launch manifest describes trial 933. The latest results require the [wider worker batches](runtime/prefill.md#combining-expert-batches-while-splitting-projections), query and scratch reuse, and updated transfer buffers described in the engineering notes.
 
 > **What you can reproduce here**  
 > Generate [role-specific launch arguments](runtime/README.md) for prepared artifacts and run the [benchmark client](bench.py) against a compatible service. A clean installation also needs the custom HIP engine, its matching runtime and weight preparation tools, the prepared weights, the DSpark helper and the serving stack. These measurements are a reference for implementers. Installing the model alone does not reproduce them.
