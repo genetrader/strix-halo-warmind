@@ -39,3 +39,19 @@ On the same 75,785-token cold Python input, trial 987 processed 2,048 rows toget
 These samples cover positions 2,049 through 71,680. With one cold run per configuration, the 0.47% difference between 933 and 987 is too small to establish a repeatable improvement. The front still needed about four seconds of compute for each 4,096 tokens. Trials 986 and 987 changed both projection width in rows and cache use, so their effects cannot be separated here.
 
 This is an engine change. The 933 launch arguments alone cannot enable it. The experimental build widens prefill routing storage and the rolling attention buffer, keeps the serialized cache layout, and splits compression and window writes. It handles larger pipeline messages and permits 64 MiB worker exchanges. The minimum available memory excluding free CMA on the second worker was 2.63 GiB in trial 987. Keep 933 as the reference until the wider build passes long-context retrieval, cache persistence and concurrent decode tests.
+
+## Reusing repeated queries and worker memory
+
+Trial 990 added layer-zero query reuse to 987. On each full front block the engine computed the projection once per distinct token and restored the row order. The 17 blocks averaged 726 distinct tokens per 4,096 rows. Front compute fell from 3,985.76 to 3,970.05 ms per block. This only saved about 16 ms of a four-second stage.
+
+Trial 991 kept that front stage. Each worker reused attention output memory for index scores and selection keys before attention wrote its output. The query buffer then held the compressed output projection. Index preparation scratch covered only 128 rows at a time. These changes rely on the operations executing in order on the same GPU stream. The weights retained their native mixed precision.
+
+| Trial | Cold Python prefill | Solo decode | Two streams total | Three streams total | Minimum available memory excluding free CMA on M5-2 |
+|---|---:|---:|---:|---:|---:|
+| 933 reference | 888.48 | 39.60 | 48.65 | 50.48 | — |
+| 990 | 895.64 | 39.62 | 48.08 | 50.32 | 2.43 GiB |
+| 991 | 895.63 | 39.64 | 48.20 | 50.42 | 2.84 GiB |
+
+Rates are tokens/s. Each trial used the same 75,785-token uncached Python prompt and separate 256-token coding requests. Solo averages three requests per pass. Concurrent rates cover the earliest first output through the last stream finishing. Trial 933 averaged two decode passes. Trials 990 and 991 each ran one pass and matched all eight sampled Python hashes and eight coding outputs.
+
+The latest two trials had essentially identical prefill rates. The observed memory margin increased by 0.41 GiB, including any variation in system load. Neither trial measured 262,066-token retrieval or persistence across restarts. Trial 933 remains the reference for those workloads.

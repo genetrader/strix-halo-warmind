@@ -93,3 +93,5 @@ Trial 964 used the three binaries from 941 with direct lane exchange active, the
 The 964 three-stream passes reached 50.05 and 50.29 before and after retrieval. The faster 51.01 from the shorter 941 experiment did not repeat here. Retain 933 as the reference recipe. These short comparisons cannot resolve differences smaller than ordinary run-to-run variation.
 
 [Pipeline timing measurements](runtime/prefill.md) show where the remaining prefill time goes. A 1,500-token/s pipeline needs both stages to stay below 683 ms per 1,024 tokens on average. During retrieval the front alone used 937 ms and downstream compute including peer waits used 804 ms in trial 964. Even removing receive and forwarding time leaves both stages above budget.
+
+[Trials 990 and 991](runtime/prefill.md#reusing-repeated-queries-and-worker-memory) reached 895.64 and 895.63 tokens/s on cold Python. Trial 991 averaged 39.64 tokens/s solo and delivered 50.42 across three coding streams. Trial 933 remains the long-context reference. The targets are 1,500 tokens/s cold prefill, 50 solo and 75 across three streams at native mixed weight precision.
