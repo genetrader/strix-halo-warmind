@@ -95,3 +95,5 @@ The 964 three-stream passes reached 50.05 and 50.29 before and after retrieval. 
 [Pipeline timing measurements](runtime/prefill.md) show where the remaining prefill time goes. A 1,500-token/s pipeline needs both stages to stay below 683 ms per 1,024 tokens on average. During retrieval the front alone used 937 ms and downstream compute including peer waits used 804 ms in trial 964. Even removing receive and forwarding time leaves both stages above budget.
 
 [Trials 990 and 991](runtime/prefill.md#reusing-repeated-queries-and-worker-memory) reached 895.64 and 895.63 tokens/s on cold Python. Trial 991 averaged 39.64 tokens/s solo and delivered 50.42 across three coding streams. Trial 933 remains the long-context reference. The targets are 1,500 tokens/s cold prefill, 50 solo and 75 across three streams at native mixed weight precision.
+
+[Long-context validation and transfer buffers](runtime/prefill.md#long-context-validation-and-transfer-buffers) covers the wider build at 1,029.73 tokens/s cold retrieval with persistent cache reuse, plus a separate front-end change that reached 903.13 tokens/s on cold Python. The launch manifest still describes trial 933.

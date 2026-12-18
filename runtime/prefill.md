@@ -55,3 +55,21 @@ Trial 991 kept that front stage. Each worker reused attention output memory for 
 Rates are tokens/s. Each trial used the same 75,785-token uncached Python prompt and separate 256-token coding requests. Solo averages three requests per pass. Concurrent rates cover the earliest first output through the last stream finishing. Trial 933 averaged two decode passes. Trials 990 and 991 each ran one pass and matched all eight sampled Python hashes and eight coding outputs.
 
 The latest two trials had essentially identical prefill rates. The observed memory margin increased by 0.41 GiB, including any variation in system load. Neither trial measured 262,066-token retrieval or persistence across restarts. Trial 933 remains the reference for those workloads.
+
+## Long-context validation and transfer buffers
+
+Trial 992 used the same binaries as 991. The 262,066-token retrieval prompt contained repeated filler and returned the correct code after 254.50 seconds of cold prefill. All three follow-ups reused 261,633 tokens each. The same three requests reused that prefix again after the workers restarted on the older service build. Each answer matched across the restart. This tests reuse of a shared prefix and three short branches. It does not measure sustained long-context coding throughput.
+
+| Trial | Cold retrieval | Cold Python | Solo | Two total | Three total |
+|---|---:|---:|---:|---:|---:|
+| 933 | 1,028.72 | 888.48 | 39.60 | 48.65 | 50.48 |
+| 992 | 1,029.73 | 894.97 | 39.57 | 48.46 | 50.55 |
+| 993 | Untested | 903.13 | 39.51 | 48.14 | 50.60 |
+
+All rates are tokens/s. Trials 933 and 992 each averaged two coding passes. Trial 993 ran one pass. In 992 all 16 output hashes matched. A separate staggered test admitted a fourth request after the third finished. Its first event arrived in 0.93 seconds while two older requests were still generating.
+
+The first 16 full retrieval blocks in 992 saved 29 ms of front compute per block versus 933. Preparing the data for transfer took 34 ms longer. The transfer pool still expected 1,024 rows and rejected the larger 2,048-row requests.
+
+Trial 993 changed the front to retain two 160 MiB buffers. Each holds 2,048 rows of four 5,120-element FP32 streams. Return a buffer to the pool only after its socket write completes. Overwrite it fully and synchronize the GPU copy before reading it. The front also allocated the top-k payload once and copied each row of indices contiguously after its count, preserving the little-endian wire format. The serialization check passed 36 byte comparisons. These changes require a custom build.
+
+The front reused buffers 32 times across the 17 full Python blocks. Average export time fell from 104.23 to 41.52 ms per 4,096 tokens, with savings on all 17 blocks. The full Python prompt finished 0.76 seconds sooner. All eight sampled Python hashes and eight coding outputs matched. A repeat is needed to estimate the end-to-end gain.
