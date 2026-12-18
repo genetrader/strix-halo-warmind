@@ -25,3 +25,17 @@ Trials 974 and 975 replayed 1,024 queries in 32-row tiles with 64 heads on the f
 |One head, default tile setting|4.914|21.952|
 
 Keep the default. Removing the cap helped local attention by about 2% in both experiments and slowed indexed attention by about 6%. No end-to-end speedup has been established for these changes.
+
+## Combining expert batches while splitting projections
+
+On the same 75,785-token cold Python input, trial 987 processed 2,048 rows together in the two downstream workers. It split the query B, output A and output B projections into two calls of 1,024 rows each, with the packed FP8 cache enabled on both workers. Expert processing retained the full 2,048 rows. Both workers loaded 27 packed projections each. All eight sampled output hashes matched trial 933.
+
+| Trial | Downstream rows | Projection rows | Packed cache | Cold tokens/s | Worker ms per 1,024 excluding idle | Front ms per 4,096 between starts |
+|---|---:|---:|---|---:|---:|---:|
+| 933 | 1,024 | 1,024 | On | 888.48 | 1,024.49 | 4,081.08 |
+| 986 | 2,048 | 2,048 | Off | 846.84 | 1,090.91 | 4,206.36 |
+| 987 | 2,048 | 1,024 | On | 892.68 | 964.68 | 4,092.44 |
+
+These samples cover positions 2,049 through 71,680. With one cold run per configuration, the 0.47% difference between 933 and 987 is too small to establish a repeatable improvement. The front still needed about four seconds of compute for each 4,096 tokens. Trials 986 and 987 changed both projection width in rows and cache use, so their effects cannot be separated here.
+
+This is an engine change. The 933 launch arguments alone cannot enable it. The experimental build widens prefill routing storage and the rolling attention buffer, keeps the serialized cache layout, and splits compression and window writes. It handles larger pipeline messages and permits 64 MiB worker exchanges. The minimum available memory excluding free CMA on the second worker was 2.63 GiB in trial 987. Keep 933 as the reference until the wider build passes long-context retrieval, cache persistence and concurrent decode tests.
