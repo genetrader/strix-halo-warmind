@@ -19,3 +19,16 @@ class RuntimeTests(TestCase):
     def test_invalid_ip(self):
         with self.assertRaises(ValueError):
             plan("peer", "invalid address")
+
+    def test_994(self):
+        from runtime.plan import HASHES994
+        self.assertEqual(set(HASHES994), set(HASHES))
+        for role in HASHES994:
+            flags, env, argv = plan(role, "192.0.2.1", "994")
+            self.assertEqual(argv[0], "./cut994")
+            self.assertIn("WIDE982=1", env)
+            self.assertIn("UNIQUE988=1", env)
+            self.assertEqual("./timeline994.csv" in argv, role == "hub")
+            self.assertRegex(HASHES994[role], r"^[0-9a-f]{64}$")
+        with self.assertRaises(ValueError):
+            plan("front", "192.0.2.1", "999")

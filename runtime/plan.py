@@ -1,4 +1,4 @@
-"""Print a role-specific command for an already prepared build 933 sandbox."""
+"""Print a role-specific command for an already prepared build 933 or 994 sandbox."""
 import argparse
 import hashlib
 import ipaddress
@@ -12,7 +12,17 @@ HASHES = {
 }
 
 
-def plan(role, hub):
+HASHES994 = {
+    'front': '53f22344a96a1d9ab1f3b02c6736b024af70e9a2103941fa3a834f1f0444e43a',
+    'hub': '887941c65cff6b7ced5dbea70cd6f4a471bde2fba539b037691c363cb04ed24f',
+    'peer': '0f0b8dcf98d1761013abf3e38fd9cf12e08b827f991de303be7c3b916959e64a',
+}
+BUILDS = {'933': HASHES, '994': HASHES994}
+
+
+def plan(role, hub, build='933'):
+    if build not in BUILDS:
+        raise ValueError('Unknown build')
     hub = str(ipaddress.IPv4Address(hub))
     flags = ['window602', 'window609', 'six613']
     if role != 'hub':
@@ -25,7 +35,9 @@ def plan(role, hub):
            'STRIX_DIST_SPIN_US=2500', 'PACK599=1', 'MAP566=1',
            'MAP632=1' if role == 'front' else 'MAP631=1',
            'REDUCE630=1', 'TRANSPOSE640=1', 'TRANSPOSE642=1']
-    args = ['./cut933', 'weights/WARMIND-1214.gguf']
+    if build == '994':
+        env.extend(['UNIQUE988=1', 'WIDE982=1'])
+    args = ['./cut' + build, 'weights/WARMIND-1214.gguf']
     if role == 'front':
         args += ['--backend', 'hip', '--layers', '11', '--stage-connect', hub + ':50851',
                  '--stage-token-file', 'stage.token', '--http', '127.0.0.1:18124',
@@ -34,7 +46,7 @@ def plan(role, hub):
     else:
         args += ['--role', 'pipeline-stage', '--stage-peer-chunk', '524288']
         if role == 'hub':
-            args += ['--stage-peer-thread', '--stage-timeline', './timeline933.csv']
+            args += ['--stage-peer-thread', '--stage-timeline', f'./timeline{build}.csv']
         args += ['--first-layer', '11', '--layers', '40', '--rank', '0' if role == 'hub' else '1',
                  '--transport', 'tcp-listen:50852' if role == 'hub' else 'tcp-connect:' + hub + ':50852',
                  '--stage-listen', hub + ':50851', '--stage-token-file', 'stage.token',
@@ -49,14 +61,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('role', choices=HASHES)
     p.add_argument('hub', help='IPv4 address on the hub facing this peer. On the hub use its front-facing address.')
-    p.add_argument('--check-engine', action='store_true', help='Verify the local cut933 binary against the original')
+    p.add_argument('--build', choices=BUILDS, default='933')
+    p.add_argument('--check-engine', action='store_true', help='Verify the local cut<build> binary against the original')
     a = p.parse_args()
-    flags, env, args = plan(a.role, a.hub)
+    flags, env, args = plan(a.role, a.hub, a.build)
+    expected = BUILDS[a.build][a.role]
     if a.check_engine:
-        with Path('cut933').open('rb') as f:
-            if hashlib.sha256(f.read()).hexdigest() != HASHES[a.role]:
+        with Path('cut' + a.build).open('rb') as f:
+            if hashlib.sha256(f.read()).hexdigest() != expected:
                 p.error('Engine differs from the measured binary for this role')
-    print('# Original binary SHA-256', HASHES[a.role])
+    print('# Original binary SHA-256', expected)
     print('# Additional marker files during benchmark', *flags)
     print('env ' + shlex.join(env + args))
 

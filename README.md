@@ -4,7 +4,9 @@
 
 [Trial 994](runtime/prefill.md#trial-994) used one hybrid configuration for four separate workloads. Cold retrieval took 251.56 seconds for 262,066 tokens. The Python prompt contained 75,785 tokens. Each coding request generated 256 tokens. The three-stream rate includes the time until the last request finished.
 
-The launch manifest describes trial 933. The latest results require the [wider worker batches](runtime/prefill.md#combining-expert-batches-while-splitting-projections), query and scratch reuse, and updated transfer buffers described in the engineering notes.
+**[Start here | Downloads and setup](SETUP.md) · [Copy the agent prompt](SETUP.md#agent-prompt) · [Custom HIP kernels](SETUP.md#what-runs-in-custom-gpu-code)**
+
+The planner supports trials 933 and 994. The latest results require the [engine changes](runtime/prefill.md#trial-994) described in the engineering notes.
 
 > **What you can reproduce here**  
 > Generate [role-specific launch arguments](runtime/README.md) for prepared artifacts and run the [benchmark client](bench.py) against a compatible service. A clean installation also needs the custom HIP engine, its matching runtime and weight preparation tools, the prepared weights, the DSpark helper and the serving stack. These measurements are a reference for implementers. Installing the model alone does not reproduce them.
