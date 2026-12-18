@@ -21,3 +21,17 @@ Add `--check-engine` to verify a local `./cut933` against the exact role. The co
 - The original base feature markers and the additional benchmark markers printed by the tool. Start the draft helper, hub, peer, then front. The harness applied the additional markers once the workers were live. The front also had `slab-bench` during Python and coding speed measurements, removed for the cold long retrieval. Python validation used `sample230` and `wm-audit-on` on both downstream ranks. The split and binary hashes stayed fixed across those tests.
 
 The engine, helper, weight conversion and base sandbox are still required separately. The commands describe the measured deployment with portable paths. They have not been validated on a clean installation. The benchmark client in the parent directory can exercise an existing compatible endpoint independently.
+
+## Compare a prepared layout
+
+Run on each machine using its own role and sandbox directory.
+
+```sh
+python3 runtime/check_layout.py front /path/to/front
+python3 runtime/check_layout.py hub /path/to/hub
+python3 runtime/check_layout.py peer /path/to/peer
+```
+
+[Layout inventory](layout.json) records relative names and logical byte lengths from the three shared benchmark sandboxes. The checker matched 117 front, 177 hub and 248 peer entries on the original machines. It follows symlinks and inspects metadata only. A matching size cannot detect changed bytes or unpopulated sparse extents. Verify the original checkpoint independently. A mismatch flags a difference from this environment. Some files support other experiments and may be unused in a particular forward pass.
+
+The inventory excludes private session data, keys, model contents, caches, temporary files, executable binaries and machine-specific paths. It cannot generate shards. Use the engine's own preparation tools when available.
