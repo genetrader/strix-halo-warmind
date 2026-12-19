@@ -32,3 +32,18 @@ class RuntimeTests(TestCase):
             self.assertRegex(HASHES994[role], r"^[0-9a-f]{64}$")
         with self.assertRaises(ValueError):
             plan("front", "192.0.2.1", "999")
+
+    def test_1132(self):
+        from runtime.plan import HASHES1132
+        self.assertEqual(set(HASHES1132), set(HASHES))
+        for role in HASHES:
+            old, baseline, _ = plan(role, "192.0.2.1", "994")
+            flags, env, argv = plan(role, "192.0.2.1", "1132")
+            self.assertEqual(flags, old)
+            self.assertEqual(set(env) - set(baseline),
+                             {"SPAN1034=1", "FAST1083=1", "FAST1087=1", "FAST1093=1",
+                              "FAST1097=1", "FAST1101=1", "FAST1112=1"})
+            self.assertEqual(len(env), len(set(env)))
+            self.assertEqual(argv[0], "./cut1132")
+            self.assertEqual("./timeline1132.csv" in argv, role == "hub")
+            self.assertRegex(HASHES1132[role], r"^[0-9a-f]{64}$")

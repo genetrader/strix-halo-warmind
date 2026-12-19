@@ -1,12 +1,19 @@
-![Warmind 1214 on three AMD Strix Halo PCs linked over USB4. Trial 994 measured 1,041.75 tokens/s for cold retrieval, 903.60 for cold Python, 39.56 for solo decode and 50.40 total across three streams.](assets/warmind-1214.png)
+![Three Strix Halo nodes running Warmind 1214. Peak results from separate tests and the combined hybrid configuration.](assets/warmind-1249.png)
 
 # Warmind 1214 on three Strix Halo machines
 
-[Trial 994](runtime/prefill.md#trial-994) used one hybrid configuration for four separate workloads. Cold retrieval took 251.56 seconds for 262,066 tokens. The Python prompt contained 75,785 tokens. Each coding request generated 256 tokens. The three-stream rate includes the time until the last request finished.
+**Build 1132 is the recommended hybrid reference.** It ran all four workloads with the same configuration. Rates are tokens per second.
+
+| Hybrid build | Cold retrieval, 262,066 tokens | Cold Python, 75,785 tokens | Solo coding | Three streams through finish |
+| --- | ---: | ---: | ---: | ---: |
+| [994](runtime/prefill.md#trial-994) | 1,041.75 | 903.60 | 39.56 | 50.40 |
+| [1132](runtime/results-1132.md) | **1,069.12** | **932.80** | **39.55** | **50.57** |
+
+**Separate TP3 experiments** reached 45.54 tokens/s on one short cached prompt, 42.64 pooled across three solo prompts and 63.22 total while three streams were active. These numbers come from different tests and cannot be combined with the hybrid prefill peak. [Measurement details and handoff timings](runtime/results-1132.md)
 
 **[Start here | Downloads and setup](SETUP.md) · [Copy the agent prompt](SETUP.md#agent-prompt) · [Custom HIP kernels](SETUP.md#what-runs-in-custom-gpu-code)**
 
-The planner supports trials 933 and 994. The latest results require the [engine changes](runtime/prefill.md#trial-994) described in the engineering notes.
+The planner supports trials 933, 994 and 1132. The latest results require the [engine changes](runtime/results-1132.md) described in the engineering notes.
 
 > **What you can reproduce here**  
 > Generate [role-specific launch arguments](runtime/README.md) for prepared artifacts and run the [benchmark client](bench.py) against a compatible service. A clean installation also needs the custom HIP engine, its matching runtime and weight preparation tools, the prepared weights, the DSpark helper and the serving stack. These measurements are a reference for implementers. Installing the model alone does not reproduce them.
@@ -26,7 +33,7 @@ layers 0–10                     └────── layers 11–39 split acr
 3. Match the engine, weights and draft helper across nodes. Check the [runtime manifest and argument generator](runtime/README.md) before launching. Verify memory headroom and that both worker links carry traffic while processing a request.
 4. Enable one 262,144-token context for the long retrieval test. Reserve space for the response and chat template. Test short requests first. Three simultaneous near-limit contexts require independent validation.
 
-## Engine recipe · trial 933
+## Earlier engine recipe · trial 933
 
 The main checkpoint was [Warmind 1214](https://huggingface.co/jcartu/WARMIND-1214), a modified DeepSeek V4.1 Flash model. Native mixed precision here means FP8 E4M3 for many dense projections, MXFP4 with block scales for routed experts and a BF16 output head. The runtime uses 8-bit activations in some paths. It keeps the original expert codes and scales when rearranging data for the GPU. DSpark proposes five tokens per step for target verification.
 
@@ -94,10 +101,10 @@ Trial 964 used the three binaries from 941 with direct lane exchange active, the
 | Two streams, total | 48.65 | 48.28 |
 | Three streams, total | 50.48 | 50.17 |
 
-The 964 three-stream passes reached 50.05 and 50.29 before and after retrieval. The faster 51.01 from the shorter 941 experiment did not repeat here. Retain 933 as the reference recipe. These short comparisons cannot resolve differences smaller than ordinary run-to-run variation.
+The 964 three-stream passes reached 50.05 and 50.29 before and after retrieval. The faster 51.01 from the shorter 941 experiment did not repeat here. Trial 933 was the reference at that stage. These short comparisons cannot resolve differences smaller than ordinary run-to-run variation.
 
 [Pipeline timing measurements](runtime/prefill.md) show where the remaining prefill time goes. A 1,500-token/s pipeline needs both stages to stay below 683 ms per 1,024 tokens on average. During retrieval the front alone used 937 ms and downstream compute including peer waits used 804 ms in trial 964. Even removing receive and forwarding time leaves both stages above budget.
 
-[Trials 990 and 991](runtime/prefill.md#reusing-repeated-queries-and-worker-memory) reached 895.64 and 895.63 tokens/s on cold Python. Trial 991 averaged 39.64 tokens/s solo and delivered 50.42 across three coding streams. Trial 933 remains the long-context reference. The targets are 1,500 tokens/s cold prefill, 50 solo and 75 across three streams at native mixed weight precision.
+[Trials 990 and 991](runtime/prefill.md#reusing-repeated-queries-and-worker-memory) reached 895.64 and 895.63 tokens/s on cold Python. Trial 991 averaged 39.64 tokens/s solo and delivered 50.42 across three coding streams. Trial 933 was the long-context reference for that comparison. The targets are 1,500 tokens/s cold prefill, 50 solo and 75 across three streams at native mixed weight precision.
 
-[Long-context validation and transfer buffers](runtime/prefill.md#long-context-validation-and-transfer-buffers) covers the wider build at 1,029.73 tokens/s cold retrieval with persistent cache reuse, plus a separate front-end change that reached 903.13 tokens/s on cold Python. The launch manifest still describes trial 933.
+[Long-context validation and transfer buffers](runtime/prefill.md#long-context-validation-and-transfer-buffers) covers the wider build at 1,029.73 tokens/s cold retrieval with persistent cache reuse, plus a separate front-end change that reached 903.13 tokens/s on cold Python. For newer runs use the 1132 plan.

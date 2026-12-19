@@ -1,4 +1,4 @@
-"""Print a role-specific command for an already prepared build 933 or 994 sandbox."""
+"""Print a role-specific command for an already prepared build 933, 994 or 1132 sandbox."""
 import argparse
 import hashlib
 import ipaddress
@@ -17,7 +17,12 @@ HASHES994 = {
     'hub': '887941c65cff6b7ced5dbea70cd6f4a471bde2fba539b037691c363cb04ed24f',
     'peer': '0f0b8dcf98d1761013abf3e38fd9cf12e08b827f991de303be7c3b916959e64a',
 }
-BUILDS = {'933': HASHES, '994': HASHES994}
+HASHES1132 = {
+    'front': '0ed0a2ef2289fdcde0e049ee205649b3734ed9b52358e78d6f5a351c25847ec5',
+    'hub': '107d4e0ade786c388f6b88b35943e625a06bf8ec4dc181c79282046a3b6a470a',
+    'peer': '96d3a66e6d9833e1948beb79f31df075bb848a67388ccd3dea39ca34b7ad3a60',
+}
+BUILDS = {'933': HASHES, '994': HASHES994, '1132': HASHES1132}
 
 
 def plan(role, hub, build='933'):
@@ -35,8 +40,11 @@ def plan(role, hub, build='933'):
            'STRIX_DIST_SPIN_US=2500', 'PACK599=1', 'MAP566=1',
            'MAP632=1' if role == 'front' else 'MAP631=1',
            'REDUCE630=1', 'TRANSPOSE640=1', 'TRANSPOSE642=1']
-    if build == '994':
+    if build in ('994', '1132'):
         env.extend(['UNIQUE988=1', 'WIDE982=1'])
+    if build == '1132':
+        env.extend(['SPAN1034=1', 'FAST1083=1', 'FAST1087=1', 'FAST1093=1',
+                    'FAST1097=1', 'FAST1101=1', 'FAST1112=1'])
     args = ['./cut' + build, 'weights/WARMIND-1214.gguf']
     if role == 'front':
         args += ['--backend', 'hip', '--layers', '11', '--stage-connect', hub + ':50851',

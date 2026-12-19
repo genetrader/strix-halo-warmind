@@ -1,16 +1,16 @@
-# Runtime reference for trials 933 and 994
+# Runtime reference for trials 933, 994 and 1132
 
-This tool prints the command for one role. It does not install software or change the machine. The original executable SHA-256 digests for both builds are in [plan.py](plan.py). They were checked against the benchmark artifacts. A rebuild may have a different digest.
+This tool prints the command for one role. It does not install software or change the machine. The original executable SHA-256 digests for all three builds are in [plan.py](plan.py). They were checked against the benchmark artifacts. A rebuild may have a different digest.
 
-Run the examples below from the runtime directory. The planner defaults to 933. Add `--build 994` for the newer binaries and flags. These are documentation addresses. Replace them with the hub addresses on the two separate USB4 networks.
+Run the examples below from the runtime directory. The planner defaults to 933. Use `--build 1132` for the [recommended hybrid reference](results-1132.md) or `--build 994` for the previous version. These are documentation addresses. Replace them with the hub addresses on the two separate USB4 networks.
 
 ```sh
-python3 plan.py hub 192.0.2.1
-python3 plan.py peer 198.51.100.1
-python3 plan.py front 192.0.2.1
+python3 plan.py hub 192.0.2.1 --build 1132
+python3 plan.py peer 198.51.100.1 --build 1132
+python3 plan.py front 192.0.2.1 --build 1132
 ```
 
-Add `--check-engine` to verify a local `./cut933` or `./cut994` against the exact role. The command uses loopback HTTP. Keep the worker transport isolated on trusted direct links. Do not expose the inference or rank ports to the Internet.
+Add `--check-engine` to verify a local `./cut933`, `./cut994` or `./cut1132` against the exact role. The command uses loopback HTTP. Keep the worker transport isolated on trusted direct links. Do not expose the inference or rank ports to the Internet.
 
 ## What the sandbox must supply
 
