@@ -11,6 +11,8 @@
 
 **Separate TP3 experiments** reached 45.54 tokens/s on one short cached prompt, 42.64 pooled across three solo prompts and 63.22 total while three streams were active. These numbers come from different tests and cannot be combined with the hybrid prefill peak. [Measurement details and handoff timings](runtime/results-1132.md)
 
+[Trial 1269 experimental recipe](runtime/tp3-1269.md) covers the eight GPU launch overrides and live KV reuse that cut median completion time for six matching requests from 1.893 to 1.167 seconds.
+
 **[Start here | Downloads and setup](SETUP.md) · [Copy the agent prompt](SETUP.md#agent-prompt) · [Custom HIP kernels](SETUP.md#what-runs-in-custom-gpu-code)**
 
 The planner supports trials 933, 994 and 1132. The latest results require the [engine changes](runtime/results-1132.md) described in the engineering notes.
