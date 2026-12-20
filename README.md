@@ -24,7 +24,9 @@ All rates are tokens/s. These are separate phases and requests in one benchmark 
 
 > **Reproduction status.** This is a development package. It includes selected HIP sources, native FP8 and MXFP4 preparation, DSpark conversion, sparse view and Engram builders, prefill partitions and a TP3 shard writer, KV utilities, setup checks and benchmarks. A fresh clone still needs additional runtime components to serve the model. See the [remaining dependencies](runtime/hip/README.md#remaining-dependencies) before downloading weights.
 
-**Verified on an M5** · 35 offline tests passed on Linux. The four HIP translation units compiled with ROCm 7.2.4 against the lab engine headers. The [native converter](runtime/hybrid-1454.md#offline-expert-preparation) reproduced the original layer 20 gate, up and down files by SHA-256.
+**[Continuous batching and streaming](runtime/streaming.md)** · Trial 1475 reused 182 of 183 suffix tokens on a returning request while two other streams continued. Includes a loopback adapter and CPU tests. GPU use requires a bound TP3 worker.
+
+**Verified on an M5** · 38 offline tests passed on Linux. The four HIP translation units compiled with ROCm 7.2.4 against the lab engine headers. The [native converter](runtime/hybrid-1454.md#offline-expert-preparation) reproduced the original layer 20 gate, up and down files by SHA-256.
 
 ## Earlier single-engine baselines
 
