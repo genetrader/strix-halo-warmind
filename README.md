@@ -12,11 +12,13 @@
 
 All rates are tokens/s. These are separate phases and requests in one benchmark suite. Active rates exclude startup, switching, prompt replay and drain. The near-262K coding requests averaged **16.96 solo and 26.84 combined** including replay and drain, after decoder setup. All 1,740 output token IDs across 21 responses matched the reference.
 
+**New experiment · [Trial 1462](runtime/trial-1462.md)** widened speculative verification at long context. Active long-context decode reached **39.74 solo / 57.77 combined**. The same requests including replay and drain measured **16.96 / 26.69**. Keep 1459 as the comparison point. [Prepare the weights and draft](runtime/preparation.md) or review the [missing runtime components](runtime/hip/README.md#remaining-dependencies) before attempting a build.
+
 **Overlapped USB4 handoff.** Sending changed rows cut cache payload by **98.9%** for a checkpoint with a verified common base. All three machines reconstructed identical bytes. The later checkpoint took 0.875 seconds to transfer, versus 2.266 seconds in [trial 1454](runtime/hybrid-1454.md). The first matching TP3 token arrived 137.27 seconds after the cold stage ended, including engine setup.
 
-**[Hybrid recipe and timing breakdown](runtime/hybrid-1459.md) · [HIP source](runtime/hip/README.md) · [Setup and downloads](SETUP.md) · [Agent prompt](SETUP.md#agent-prompt)**
+**[Hybrid recipe and timing breakdown](runtime/hybrid-1459.md) · [HIP source](runtime/hip/README.md) · [Weight preparation](runtime/preparation.md) · [Setup and downloads](SETUP.md) · [Agent prompt](SETUP.md#agent-prompt)**
 
-> **Reproduction status.** This is a development package. It includes selected HIP sources, an MXFP4 expert converter and TP3 shard writer, KV utilities, setup checks and benchmarks. A fresh clone still needs additional runtime components to serve the model. See the [remaining dependencies](runtime/hip/README.md#remaining-dependencies) before downloading weights.
+> **Reproduction status.** This is a development package. It includes selected HIP sources, native FP8 and MXFP4 preparation, DSpark conversion, prefill partitions and a TP3 shard writer, KV utilities, setup checks and benchmarks. A fresh clone still needs additional runtime components to serve the model. See the [remaining dependencies](runtime/hip/README.md#remaining-dependencies) before downloading weights.
 
 **Verified on an M5** · 20 offline tests passed on Linux. The four HIP translation units compiled with ROCm 7.2.4 against the lab engine headers. The [native converter](runtime/hybrid-1454.md#offline-expert-preparation) reproduced the original layer 20 gate, up and down files by SHA-256.
 

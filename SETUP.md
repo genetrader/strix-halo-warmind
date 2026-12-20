@@ -41,11 +41,12 @@ On both ends of each link, follow the [USB4 check](runtime/README.md#check-both-
 | Component | Where to get it | Status |
 |---|---|---|
 | Role planner, checks and benchmark client | This repository | Included |
-| Trial 1454 source and offline tools | [HIP components](runtime/hip/README.md), [MXFP4 and KV tools](runtime/hybrid-1454.md) | Partial source package with Linux tests |
+| Trial 1459 source and offline tools | [HIP components](runtime/hip/README.md), [MXFP4 and KV tools](runtime/hybrid-1454.md) | Partial source package with Linux tests |
+| Native FP8, BF16, MXFP4, prefill partitions and DSpark conversion | [Offline preparation](runtime/preparation.md) | Scripts included. Requires the pinned source checkpoint. |
 | Base engine | [Strix Halo engine lab](https://github.com/hyukudan/strix-halo-engine-lab) | Upstream starting point. Its normal build does not supply the trial 1132 changes. |
 | Warmind 1214 source checkpoint | [Pinned Hugging Face revision](https://huggingface.co/jcartu/WARMIND-1214/tree/d0b47064f3c10fd4d4a8f02badc9427bf9e3c9d0) | Separate download, subject to its [model license](https://huggingface.co/jcartu/WARMIND-1214/blob/d0b47064f3c10fd4d4a8f02badc9427bf9e3c9d0/LICENSE) |
 | Three role-specific engines | [Check releases](https://github.com/genetrader/strix-halo-warmind/releases) | No portable trial 1132 package published |
-| Native FP8 preparation, model view, DSpark conversion, vocabulary and helper | Matching custom toolchain | Not included |
+| Sparse target model view, vocabulary and helper executable | Matching custom toolchain | Not included |
 | Base runtime directories, feature markers and startup scripts | Matching prepared deployment | Not included. The [layout inventory](runtime/layout.json) describes reference files only. |
 
 **If you only have this Git repository, stop before downloading the model for this recipe.** A standard GGUF or upstream executable cannot replace the artifacts above. A compatible prebuilt package could avoid local compilation. It would need tested gfx1151 binaries, a matching runtime, configurable network addresses, dependency notices, preparation tools and a clean three-node installation test.
