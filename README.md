@@ -1,24 +1,35 @@
-![Three Strix Halo nodes running Warmind 1214. Peak results from separate tests and the combined hybrid configuration.](assets/warmind-1249.png)
+[![Warmind 1214 hybrid benchmark. Cold prefill 1,066.61 tokens/s. Active decode short 50.74 solo and 67.72 total. Near 262K 37.80 solo and 57.31 total.](assets/warmind-1454.png)](runtime/hybrid-1454.md)
 
 # Warmind 1214 on three Strix Halo machines
 
-**Build 1132 is the recommended hybrid reference.** It ran all four workloads with the same configuration. Rates are tokens per second.
+**Trial 1454 combines build 1132 cold prefill with the native TP3 decoder.** Two 128 GB BOSGAME M5s connect directly to a 128 GB GMKtec EVO X2 over USB4. The same three machines switch roles after prefill.
+
+| Measured phase | Input | One stream | Three streams combined |
+|---|---|---:|---:|
+| Cold prefill | 262,066 tokens, zero reused | **1,066.61** | — |
+| Active decode | Short cached controls | **50.74** | **67.72** |
+| Active decode | 261,815–261,817 tokens | **37.80** | **57.31** |
+
+All rates are tokens/s. These are separate phases and requests in one benchmark suite. Active rates exclude startup, switching, prompt replay and drain. The near-262K coding requests averaged **16.58 solo and 26.84 combined** including replay and drain, after decoder setup. All 1,740 output token IDs across 21 responses matched the reference.
+
+**Separate USB4 test.** Sending changed rows cut cache payload by **98.9%** for a checkpoint with a verified common base. All three machines reconstructed identical bytes. Transfer time went from 2.266 to 1.125 seconds.
+
+**[Hybrid recipe and timing breakdown](runtime/hybrid-1454.md) · [HIP source](runtime/hip/README.md) · [Setup and downloads](SETUP.md) · [Agent prompt](SETUP.md#agent-prompt)**
+
+> **Reproduction status.** This is a development package. It includes selected HIP sources, an MXFP4 expert converter and TP3 shard writer, KV utilities, setup checks and benchmarks. A fresh clone still needs additional runtime components to serve the model. See the [remaining dependencies](runtime/hip/README.md#remaining-dependencies) before downloading weights.
+
+## Earlier single-engine baselines
+
+Build 1132 is the prefill reference and the newest build supported by the public role planner. The decode numbers here use a different timing window from trial 1454.
 
 | Hybrid build | Cold retrieval, 262,066 tokens | Cold Python, 75,785 tokens | Solo coding | Three streams through finish |
 | --- | ---: | ---: | ---: | ---: |
 | [994](runtime/prefill.md#trial-994) | 1,041.75 | 903.60 | 39.56 | 50.40 |
 | [1132](runtime/results-1132.md) | **1,069.12** | **932.80** | **39.55** | **50.57** |
 
-**Separate TP3 experiments** reached 45.54 tokens/s on one short cached prompt, 42.64 pooled across three solo prompts and 63.22 total while three streams were active. These numbers come from different tests and cannot be combined with the hybrid prefill peak. [Measurement details and handoff timings](runtime/results-1132.md)
+**Earlier separate TP3 experiments** reached 45.54 tokens/s on one short cached prompt, 42.64 pooled across three solo prompts and 63.22 total while three streams were active. These numbers come from different tests and cannot be combined with the hybrid prefill peak. [Measurement details and handoff timings](runtime/results-1132.md)
 
 [Trial 1269 experimental recipe](runtime/tp3-1269.md) covers the eight GPU launch overrides and live KV reuse that cut median completion time for six matching requests from 1.893 to 1.167 seconds.
-
-**[Start here | Downloads and setup](SETUP.md) · [Copy the agent prompt](SETUP.md#agent-prompt) · [Custom HIP kernels](SETUP.md#what-runs-in-custom-gpu-code)**
-
-The planner supports trials 933, 994 and 1132. The latest results require the [engine changes](runtime/results-1132.md) described in the engineering notes.
-
-> **What you can reproduce here**  
-> Generate [role-specific launch arguments](runtime/README.md) for prepared artifacts and run the [benchmark client](bench.py) against a compatible service. A clean installation also needs the custom HIP engine, its matching runtime and weight preparation tools, the prepared weights, the DSpark helper and the serving stack. These measurements are a reference for implementers. Installing the model alone does not reproduce them.
 
 ## Hardware and data flow
 
@@ -33,7 +44,7 @@ layers 0–10                     └────── layers 11–39 split acr
 1. Connect each M5 directly to a separate USB4 port on the EVO. Keep a separate management network. This layout requires two working host-to-host links. The test path did not use a direct M5-to-M5 connection.
 2. On Linux, inspect `ip -br link` and `ip -br address`. Verify routes to each peer with `ip route get "$PEER"`. Use each peer’s USB4 address and confirm the intended interface. Measure throughput both ways with `iperf3` on an idle cluster. Cable ratings alone do not establish negotiated speed or TCP performance.
 3. Match the engine, weights and draft helper across nodes. Check the [runtime manifest and argument generator](runtime/README.md) before launching. Verify memory headroom and that both worker links carry traffic while processing a request.
-4. Enable one 262,144-token context for the long retrieval test. Reserve space for the response and chat template. Test short requests first. Three simultaneous near-limit contexts require independent validation.
+4. Enable one 262,144-token context for the long retrieval test. Reserve space for the response and chat template. Test short requests first. Trial 1454 also tested three concurrent coding prompts near the limit using a shared cached prefix.
 
 ## Earlier engine recipe · trial 933
 
@@ -109,4 +120,4 @@ The 964 three-stream passes reached 50.05 and 50.29 before and after retrieval. 
 
 [Trials 990 and 991](runtime/prefill.md#reusing-repeated-queries-and-worker-memory) reached 895.64 and 895.63 tokens/s on cold Python. Trial 991 averaged 39.64 tokens/s solo and delivered 50.42 across three coding streams. Trial 933 was the long-context reference for that comparison. The targets are 1,500 tokens/s cold prefill, 50 solo and 75 across three streams at native mixed weight precision.
 
-[Long-context validation and transfer buffers](runtime/prefill.md#long-context-validation-and-transfer-buffers) covers the wider build at 1,029.73 tokens/s cold retrieval with persistent cache reuse, plus a separate front-end change that reached 903.13 tokens/s on cold Python. For newer runs use the 1132 plan.
+[Long-context validation and transfer buffers](runtime/prefill.md#long-context-validation-and-transfer-buffers) covers the wider build at 1,029.73 tokens/s cold retrieval with persistent cache reuse, plus a separate front-end change that reached 903.13 tokens/s on cold Python. For the two-engine handoff use the [trial 1454 notes](runtime/hybrid-1454.md).

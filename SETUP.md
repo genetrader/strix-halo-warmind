@@ -1,6 +1,6 @@
 # Set up a three-node Warmind test
 
-**Start here before downloading weights.** You can check the network, generate role-specific commands, verify prepared artifacts and benchmark a compatible server today. A clean machine cannot yet reproduce trial 1132 from this repository alone. The missing piece is the custom inference runtime and its preparation pipeline. [Copy the agent prompt](#agent-prompt) if you want help checking your setup.
+**Start here before downloading weights.** You can check the network, generate role-specific commands, verify prepared artifacts and benchmark a compatible server today. A clean machine cannot yet reproduce trials 1132 or 1454 from this repository alone. The missing piece is the custom inference runtime and its preparation pipeline. [Copy the agent prompt](#agent-prompt) if you want help checking your setup.
 
 ## 1. Get the tools
 
@@ -41,10 +41,11 @@ On both ends of each link, follow the [USB4 check](runtime/README.md#check-both-
 | Component | Where to get it | Status |
 |---|---|---|
 | Role planner, checks and benchmark client | This repository | Included |
+| Trial 1454 source and offline tools | [HIP components](runtime/hip/README.md), [MXFP4 and KV tools](runtime/hybrid-1454.md) | Partial source package with Linux tests |
 | Base engine | [Strix Halo engine lab](https://github.com/hyukudan/strix-halo-engine-lab) | Upstream starting point. Its normal build does not supply the trial 1132 changes. |
 | Warmind 1214 source checkpoint | [Pinned Hugging Face revision](https://huggingface.co/jcartu/WARMIND-1214/tree/d0b47064f3c10fd4d4a8f02badc9427bf9e3c9d0) | Separate download, subject to its [model license](https://huggingface.co/jcartu/WARMIND-1214/blob/d0b47064f3c10fd4d4a8f02badc9427bf9e3c9d0/LICENSE) |
-| Three role-specific engines and custom HIP sources | [Check releases](https://github.com/genetrader/strix-halo-warmind/releases) | No portable trial 1132 package published |
-| Native FP8 preparation, MXFP4 shard builder, model view, DSpark conversion, vocabulary and helper | Matching custom toolchain | Not included |
+| Three role-specific engines | [Check releases](https://github.com/genetrader/strix-halo-warmind/releases) | No portable trial 1132 package published |
+| Native FP8 preparation, model view, DSpark conversion, vocabulary and helper | Matching custom toolchain | Not included |
 | Base runtime directories, feature markers and startup scripts | Matching prepared deployment | Not included. The [layout inventory](runtime/layout.json) describes reference files only. |
 
 **If you only have this Git repository, stop before downloading the model for this recipe.** A standard GGUF or upstream executable cannot replace the artifacts above. A compatible prebuilt package could avoid local compilation. It would need tested gfx1151 binaries, a matching runtime, configurable network addresses, dependency notices, preparation tools and a clean three-node installation test.
@@ -86,7 +87,7 @@ export MODEL_ID=Warmind-1214-Native-Strix-3
 ## Agent prompt
 
 ```text
-Help me evaluate https://github.com/genetrader/strix-halo-warmind for trial 1132 on three AMD Strix Halo machines. Read SETUP.md and runtime/README.md first. Work only on the machines I identify. Start with read-only checks of Ubuntu, GPU architecture, HIP runtime, storage, memory, and both USB4 paths. Keep active services running. Report the front, hub and peer roles and both negotiated link directions.
+Help me evaluate https://github.com/genetrader/strix-halo-warmind for the combined trial 1454 on three AMD Strix Halo machines. Read SETUP.md, runtime/hybrid-1454.md and runtime/hip/README.md first. Distinguish build 1132 prefill from the TP3 decoder and identify any missing source and artifacts. Work only on the machines I identify. Start with read-only checks of Ubuntu, GPU architecture, HIP runtime, storage, memory, and both USB4 paths. Keep active services running. Report the front, hub and peer roles and both negotiated link directions.
 
 Run the repository tests and print the trial 1132 plans using my hub addresses. Inventory the engine binaries, custom HIP build, preparation tools, draft helper, vocabulary, model files and markers. Check hashes and sizes where available. If anything is missing, list exactly what is missing and stop before large downloads or service changes. Never invent a release URL, create dummy weights, expose secrets or claim an upstream build reproduces this recipe.
 

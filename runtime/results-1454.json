@@ -1,0 +1,20 @@
+{
+  "trial": 1454,
+  "units": "Each pair is [tokens, seconds]. Decode is pooled across runs, counting only the active interval.",
+  "rates": {
+    "cold": [262066, 245.700430824],
+    "short_solo": [190, 3.7442138998303562],
+    "short_three": [522, 7.708391899941489],
+    "long_solo": [285, 7.539788000052795],
+    "long_three": [530, 9.247175199910998]
+  },
+  "delta": {
+    "trials": [1455, 1456],
+    "base_tokens": 261632,
+    "checkpoint_tokens": 262017,
+    "full_bytes": 331765356,
+    "changed_bytes": 3678828,
+    "full_seconds": 2.266,
+    "changed_seconds": 1.125
+  }
+}
