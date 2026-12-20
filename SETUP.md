@@ -1,6 +1,6 @@
 # Set up a three-node Warmind test
 
-**Start here before downloading weights.** You can check the network, generate role-specific commands, verify prepared artifacts and benchmark a compatible server today. A clean machine cannot yet reproduce trials 1132, 1454 or 1459 from this repository alone. The remaining work includes linking the runtime, the ranked vocabulary, the draft helper and three-node orchestration. [Copy the agent prompt](#agent-prompt) if you want help checking your setup.
+**Start here before downloading weights.** You can check the network, generate role-specific commands, verify prepared artifacts and benchmark a compatible server today. A clean machine cannot yet reproduce trials 1132, 1454 or 1459 from this repository alone. The remaining work includes linking the prefill and decode runtimes, preparing their working directories and orchestrating the three nodes. [Copy the agent prompt](#agent-prompt) if you want help checking your setup.
 
 ## 1. Get the tools
 
@@ -47,7 +47,8 @@ On both ends of each link, follow the [USB4 check](runtime/README.md#check-both-
 | Warmind 1214 source checkpoint | [Pinned Hugging Face revision](https://huggingface.co/jcartu/WARMIND-1214/tree/d0b47064f3c10fd4d4a8f02badc9427bf9e3c9d0) | Separate download, subject to its [model license](https://huggingface.co/jcartu/WARMIND-1214/blob/d0b47064f3c10fd4d4a8f02badc9427bf9e3c9d0/LICENSE) |
 | Three role-specific engines | [Check releases](https://github.com/genetrader/strix-halo-warmind/releases) | No portable trial 1132 package published |
 | Sparse target view and Engram tables | [Preparation guide](runtime/preparation.md#4-build-the-sparse-runtime-view) | Source and verification commands included |
-| Ranked vocabulary and helper executable | Matching custom toolchain | Not included |
+| Ranked vocabulary and DSpark helper | [Pinned vocabulary download and helper source](runtime/helper.md) | Requires compatible engine archives |
+| Direct TP3 loader | [Owner input tools and build instructions](runtime/direct-owner.md) | Source included |
 | Base runtime directories, feature markers and startup scripts | Matching prepared deployment | Not included. The [layout inventory](runtime/layout.json) describes reference files only. |
 
 **If you only have this Git repository, stop before downloading the model for this recipe.** A standard GGUF or upstream executable cannot replace the artifacts above. A compatible prebuilt package could avoid local compilation. It would need tested gfx1151 binaries, a matching runtime, configurable network addresses, dependency notices, preparation tools and a clean three-node installation test.

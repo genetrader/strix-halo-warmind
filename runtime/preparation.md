@@ -84,7 +84,7 @@ du -h "$OUT/WARMIND-1214.gguf"
 
 ## 5. Integration boundary
 
-The ranked vocabulary files, linked engine executables, draft server and runtime sandbox still require integration. The prepared files alone cannot start inference. See the [HIP build notes](hip/README.md) and [agent handoff](../SETUP.md#agent-prompt).
+Continue with [ranked vocabulary and helper inputs](helper.md) and the [direct TP3 owner](direct-owner.md). The prefill and decode executables, controller and runtime sandbox still require integration. The prepared files alone cannot start inference. See the [HIP build notes](hip/README.md) and [agent handoff](../SETUP.md#agent-prompt).
 
 
 ## Validation against the cluster
