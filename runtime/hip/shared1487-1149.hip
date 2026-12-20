@@ -1,4 +1,4 @@
-// Warmind trial 1454 source. Modified to read link configuration from the environment. See README.md.
+// Warmind trial 1487 source with staged routing and batched causal attention. Modified to read link configuration from the environment. See README.md.
 #include "link_config.hpp"
 #include <sys/mman.h>
 #include <fcntl.h>
@@ -1798,7 +1798,7 @@ struct Tail1149 {
  window413();
  rp+=T;pos+=T;
  constexpr unsigned tile=1;
- auto partial=alloc<float>(tile*heads*10*514);
+ auto partial=alloc<float>(R*heads*attn::kMaxChunks*514);
  auto att=alloc<float>(R*hw);auto oc=alloc<int8_t>(R*hw);auto od=alloc<float>(R*hw/32);auto os=alloc<int>(R*hw/32);
  auto oa=proj("wo_a",8192,4096,fg*1024,ng*1024);oa.row_width=4352;
  oa.x_stride=hw;oa.per_group=1024;oa.codes=oc;oa.deltas=od;
@@ -2122,14 +2122,19 @@ struct Tail1149 {
   if(!layer373||(consumer377==8||consumer377==14))search359(j);if((consumer377==8||consumer377==14)){mark(7);mark(11);}
   const unsigned n=width1149(j);
   missed1149+=R-n;
-  for(unsigned i=0;i<n;i+=tile){
-   unsigned t=(j*R)%T+i;
-   if(mode!=19&&mode!=21)insert362(j,i);
+  {
+   constexpr unsigned i=0;
+   const unsigned t=(j*R)%T;
+   // Input positions are consecutive. Each query sees only the preceding ring and its causal prefix.
+   if(!n||n>6||cap<128+n)exit(251);
    attn::hip::AttentionView a{};
-   a.rows=tile;a.capacity=cap;a.topk=512;a.q=qb.out+i*hw;a.sink=sinks+fg*8;
+   a.rows=n;a.capacity=cap;a.topk=512;a.q=qb.out+i*hw;a.sink=sinks+fg*8;
    a.rope=rp+t;a.pos=pos+t;a.ring=ring+id1149[j]*cap*528;a.kv_cache=ck+id1149[j]*lane457*288;a.idx=ir+t*512;a.idx_count=count+t;
    a.partial=partial;a.o=att+i*hw;a.heads=heads;a.max_visible=640;
    a.codes=oc+i*hw;a.deltas=od+i*hw/32;a.sums=os+i*hw/32;
+   if(mode!=19&&mode!=21){
+    a.kv=kv.out;a.kv_norm=kweight;a.ring_out=ring+id1149[j]*cap*528;
+   }
    attn::hip::enqueue_attention(a,nullptr);
   }
   if(n<6){small1149.template operator()<false>(oa,n);reducedA1149+=6-n;}
@@ -2234,7 +2239,12 @@ struct Tail1149 {
     hipLaunchKernelGGL((mix419),dim3(R),dim3(32),0,0,fm.partial,fm.base,fm.scale,H*4,32,fm.iters,fm.hc_eps,fm.norm_eps,fm.out);
    }
   }
-  if(rank==3||rank==1||mode==3){enqueue_norm(nn,nullptr);enqueue_prefill_router(router,nullptr);}
+  if(rank==3||rank==1||mode==3){enqueue_norm(nn,nullptr);{
+   const char *fast1485=::getenv("STRIX_DS41_ROUTER_FAST");
+   if(router.rows!=6||router.hidden!=5120||router.experts!=384||router.top_k!=6||router.fast||router.weight_bf16||(fast1485&&fast1485[0]=='1'))exit(247);
+   auto exact1485=router; exact1485.staged=true;
+   enqueue_router(exact1485,nullptr);
+  }}
   if(split&&mode>=4){
    OK(sync1149());packet=reply;
    if(rank==1){Task1149 left([&]{io(0,1,true);});io(1,1,true);left.join();}
@@ -2270,7 +2280,12 @@ mark(4);
     cat340<<<R*100,32>>>(x0+R*1920,x1+R*1280,x2+R*1920,fm.partial,1);
     hipLaunchKernelGGL((mix419),dim3(R),dim3(32),0,0,fm.partial,fm.base,fm.scale,H*4,32,fm.iters,fm.hc_eps,fm.norm_eps,fm.out);
 
-  enqueue_norm(nn,nullptr);enqueue_prefill_router(router,nullptr);if(compact379&&(bundle!=extra||pair385)){
+  enqueue_norm(nn,nullptr);{
+   const char *fast1485=::getenv("STRIX_DS41_ROUTER_FAST");
+   if(router.rows!=6||router.hidden!=5120||router.experts!=384||router.top_k!=6||router.fast||router.weight_bf16||(fast1485&&fast1485[0]=='1'))exit(247);
+   auto exact1485=router; exact1485.staged=true;
+   enqueue_router(exact1485,nullptr);
+  }if(compact379&&(bundle!=extra||pair385)){
    int j=bundle==thirdBundle?2:bundle==extra;
    scale379<<<R,256>>>(nn,inv379);
    for(int side=0;side<2;side++)wire379<true><<<R,256>>>((unsigned*)buf,(unsigned*)wire[j][side].gpu,R,side?0:1920,inv379);
@@ -3859,7 +3874,9 @@ tick375();  mark(8);down(v,other,co);
      if(!isfinite(c))return 253;
      const double z=std::exp(-std::abs(c));
      survival*=c>=0?1./(1.+z):z/(1.+z);
-     if(k==0||survival>=0.15)proposal[j]++;
+     // Widen verification only at long context. Target logits still gate every token.
+     const double minimum1462=begins[j]>=131072 ? 0.05 : 0.15;
+     if(k==0||survival>=minimum1462)proposal[j]++;
      fprintf(stderr," %.9g",c);
     }
     fprintf(stderr,"\n");

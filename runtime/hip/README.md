@@ -1,12 +1,12 @@
 # GPU source for the 1132 → TP3 handoff
 
-These are development components from trial 1454. They require a matching [Strix Halo Engine Lab](https://github.com/hyukudan/strix-halo-engine-lab) tree. The lab used Linux, AMD gfx1151, ROCm 7.2.4, C++20, the OpenSSL development headers and a locally modified engine tree. The public checkout of the upstream project has not been validated as a drop-in replacement.
+These development sources pair the original hybrid components with the [trial 1487 decoder](../trial-1487.md). They require a matching [Strix Halo Engine Lab](https://github.com/hyukudan/strix-halo-engine-lab) tree. The lab used Linux, AMD gfx1151, ROCm 7.2.4, C++20, the OpenSSL development headers and a locally modified engine tree. The public checkout of the upstream project has not been validated as a drop-in replacement.
 
 | Source | Role |
 |---|---|
 | [frontkern1132.hip](frontkern1132.hip), [kernel1132.hip](kernel1132.hip), [group1126.inc](group1126.inc) | Batched prefill. The specialized grouped path checks 16-row batches with limits of 1,920 front and 1,536 downstream batches. |
 | [shared1383-773.hip](shared1383-773.hip), [hc773.inc](hc773.inc) | TP3 expert loading, calibration, retention and GPU memory export. |
-| [shared1452-1149.hip](shared1452-1149.hip), [hc1149.inc](hc1149.inc) | TP3 decoding with DSpark, three request lanes and known-input handling. |
+| [shared1487-1149.hip](shared1487-1149.hip), [hc1149.inc](hc1149.inc) | TP3 decoding with DSpark, three request lanes and known-input handling. |
 | [source430.hpp](source430.hpp), [tp3_plan365.hpp](tp3_plan365.hpp) | Native expert slices and tensor split geometry. |
 | [link_config.hpp](link_config.hpp) | Runtime interface and peer discovery settings adapted for this public export. |
 

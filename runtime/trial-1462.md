@@ -1,6 +1,6 @@
 # Trial 1462 · verify more draft candidates at long context
 
-Start with [the 1459 hybrid](hybrid-1459.md). Keep build 1132, the cache handoff, TP3 target, weights and greedy acceptance unchanged. In [shared1452-1149.hip](hip/shared1452-1149.hip), replace the single line `if(k==0||survival>=0.15)proposal[j]++;` with the following before rebuilding the decoder on all ranks.
+Start with [the 1459 hybrid](hybrid-1459.md). Keep build 1132, the cache handoff, TP3 target, weights and greedy acceptance unchanged. The current decoder already includes this change. To reproduce it from the older [shared1452-1149.hip](https://github.com/genetrader/strix-halo-warmind/blob/637e076cad3548c9dda4b024745414a5f803dacb/runtime/hip/shared1452-1149.hip), replace the single line `if(k==0||survival>=0.15)proposal[j]++;` with the following before rebuilding the decoder on all ranks.
 
 ~~~cpp
 const double minimum1462=begins[j]>=131072 ? 0.05 : 0.15;

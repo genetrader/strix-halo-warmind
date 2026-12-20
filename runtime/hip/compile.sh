@@ -21,7 +21,7 @@ else
   echo "Usage: bash compile.sh --check | --objects NEW_OUTPUT_DIR" >&2
   exit 2
 fi
-for unit in frontkern1132 kernel1132 shared1383-773 shared1452-1149; do
+for unit in frontkern1132 kernel1132 shared1383-773 shared1487-1149; do
   extras=()
   if [[ $unit == frontkern1132 ]]; then extras+=(-DSTRIX_DS41_SPLIT_WEIGHT_LDS=0); fi
   if [[ $mode == check ]]; then extras+=(-fsyntax-only); else extras+=(-c -o "$2/$unit.o"); fi

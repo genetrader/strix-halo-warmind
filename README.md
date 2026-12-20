@@ -2,6 +2,8 @@
 
 # Warmind 1214 on three Strix Halo machines
 
+**[Trial 1487 · cached decode](runtime/trial-1487.md)** reached **53.54 solo / 75.33 combined** on short controls and **39.74 solo / 61.68 combined** near 262K, in active tokens/s. The new HIP decoder batches up to six causal rows and folds cache writes into attention. This run reopened saved prefixes. The graphic and cold benchmark below are from trial 1459.
+
 **Trial 1459 combines build 1132 cold prefill with the native TP3 decoder.** Two 128 GB BOSGAME M5s connect directly to a 128 GB GMKtec EVO X2 over USB4. The same three machines switch roles after prefill.
 
 | Measured phase | Input | One stream | Three streams combined |
