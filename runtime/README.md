@@ -36,7 +36,7 @@ python3 runtime/check_layout.py peer /path/to/peer
 
 [Layout inventory](layout.json) records relative names and logical byte lengths from the three shared benchmark sandboxes. The checker matched 117 front, 177 hub and 248 peer entries on the original machines. It follows symlinks and inspects metadata only. A matching size cannot detect changed bytes or unpopulated sparse extents. Verify the original checkpoint independently. A mismatch flags a difference from this environment. Some files support other experiments and may be unused in a particular forward pass.
 
-The inventory excludes private session data, keys, model contents, caches, temporary files, executable binaries and machine-specific paths. It cannot generate shards. Use the engine's own preparation tools when available.
+The inventory excludes private session data, keys, model contents, caches, temporary files, executable binaries and machine-specific paths. It cannot generate shards. Use the [offline converters](preparation.md) for the supported preparation steps.
 
 ## Check both USB4 paths on Linux
 

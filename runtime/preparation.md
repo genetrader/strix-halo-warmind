@@ -49,11 +49,46 @@ For other layers, use the matching layer number and separate TP3 output director
 
 The TP3 owner reads some layers directly from the original shards. For those layers, the source loader needs the [offset index](index_experts.py) and the original checkpoint files under its working root. The layer 24 offset index was checked byte for byte against the original.
 
-## 4. Integration boundary
+## 4. Build the sparse runtime view
 
-The tools do not assemble the sparse target GGUF view, Engram tables, vocabulary, linked engine executables, draft server, or runtime sandbox. The prepared files alone cannot start inference. See [the HIP build notes](hip/README.md) before integrating the controller. Use the [agent handoff](../SETUP.md#agent-prompt) to inventory what is available.
+The lab reused the tokenizer and tensor metadata from a specific 1017 GGUF. Only the first 5,832,704 bytes are used. No 1017 weight tensor is copied. The converter checks the prefix before and after updating source metadata. Follow the source repository terms for the [header file](https://huggingface.co/hyukudan/deepseek-v4.1-flash-gguf-mirror/tree/311b7b64963b8eaa38ef18800c62e8046fd44faf).
+
+~~~bash
+(
+  set -eu
+  cd "$OUT"
+  url=https://huggingface.co/hyukudan/deepseek-v4.1-flash-gguf-mirror/resolve/311b7b64963b8eaa38ef18800c62e8046fd44faf/DeepSeek-V4.1-Flash-1017-Q2.gguf
+  test ! -e metadata.prefix
+  curl -fL --range 0-5832703 --max-filesize 5832704 "$url" -o metadata.prefix
+  echo "7b19ad03051c86e536ba04bc02df28cfb44483437ca31841e37d2a70e8e812e1  metadata.prefix" | sha256sum -c -
+)
+~~~
+
+Use a little-endian Linux host with a compiler supporting _Float16. Set CC=clang in the environment if cc is unavailable. The following checks rebuild each component and compare its SHA-256 digest without writing a second model. The last two commands read about 203 GB together. The output command below repeats the checks during conversion, so these separate verification runs are optional.
+
+~~~bash
+python3 runtime/prepare_view.py "$SNAPSHOT" "$OUT/metadata.prefix" "$OUT/dense/head.bf16" --verify-aux
+for layer in 1 14; do
+  python3 runtime/prepare_engram.py "$SNAPSHOT" "$layer" --verify
+done
+~~~
+
+Use a sparse-capable filesystem with over 210 GB free in addition to the inputs. The resulting file has a logical size of 365,713,686,528 bytes. Ordinary file copies may allocate every hole. Keep the output separate from live weights.
+
+~~~bash
+python3 runtime/prepare_view.py "$SNAPSHOT" "$OUT/metadata.prefix" "$OUT/dense/head.bf16" --output "$OUT/WARMIND-1214.gguf"
+du -h "$OUT/WARMIND-1214.gguf"
+~~~
+
+**This GGUF is a sparse view for the custom engine.** Passing it to a generic GGUF loader could silently read zeros. The engine supplies native projections, expert weights and the BF16 head separately. The view also carries a Q8_0 compatibility head. The 603 auxiliary tensors follow the original FP16/FP32 layout. Engram rows store 256 FP8 bytes followed by eight scale bytes. The header, dimensions, offsets and expected hashes are specified in [view-layout.json](view-layout.json) and the two converters. The view builder streams both tables directly. Do not generate standalone Engram outputs unless separately needed.
+
+## 5. Integration boundary
+
+The ranked vocabulary files, linked engine executables, draft server and runtime sandbox still require integration. The prepared files alone cannot start inference. See the [HIP build notes](hip/README.md) and [agent handoff](../SETUP.md#agent-prompt).
+
 
 ## Validation against the cluster
 
 * All 40 dense files, the index mapping and the BF16 head matched the deployment. The draft rebuilt from the original shards measured 7,966,294,016 bytes and matched SHA-256 `350edd1b82d59ffec4589cb96ec784e332605bfe138d1c067667fa5d905b7d5d`.
 * We checked 1,491 sampled expert rows across 45 front, 105 hub and 177 peer files. For each row, we compared the first, middle and last 17-byte blocks to independently repacked source data. This checks partition offsets and packing at those locations. Whole-file equality for all expert slices remains untested.
+* Both full Engram streams matched the original build checksums. Three 4,096-row samples per table matched the deployed view. The public HTTP range returned the expected header. The patched header, 603 auxiliary tensors and compatibility head matched their reference digests. All 451 expected data regions matched the deployed file at 4 KiB granularity. We verified the components independently without materializing a second complete sparse output.

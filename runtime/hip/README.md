@@ -27,7 +27,7 @@ Set WM_IFACE_0 on each machine to its first direct interface. Set WM_IFACE_1 on 
 
 ## Remaining dependencies
 
-The planner prints prefill flags. A clean checkout still needs the compatible upstream tree and custom runtime libraries, role-specific link targets and service orchestration, the sparse target model-view preparation pipeline and DSpark helper executable, and the full front/draft checkpoint parser and controller. The workers use relative paths and controller-provided environment variables. The benchmark fixtures are separate from the model. The full clean build and three-node launch are unverified.
+The planner prints prefill flags. A clean checkout still needs the compatible upstream tree and custom runtime libraries, role-specific link targets and service orchestration, the ranked vocabulary files and DSpark helper executable, and the full front/draft checkpoint parser and controller. The workers use relative paths and controller-provided environment variables. The benchmark fixtures are separate from the model. The full clean build and three-node launch are unverified.
 
 See the [preparation guide](../preparation.md) for native FP8, BF16 and DSpark. Use [prepare_experts.py](../prepare_experts.py) for native rows and TP3 subsets. For a loader reading directly from the verified original shard, run the following from the repository root. It writes the layer offset map to a fresh file. Repeat for the layers assigned to that loader. See source430.hpp for the expected runtime layout.
 
