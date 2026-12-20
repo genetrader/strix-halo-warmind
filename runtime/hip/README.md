@@ -1,5 +1,7 @@
 # GPU source for the 1132 → TP3 handoff
 
+The GPU sources adapt [hyukudan’s Strix Halo Engine Lab](https://github.com/hyukudan/strix-halo-engine-lab) and use Strix Trellis. See [upstream revisions, contributors and licenses](../../CREDITS.md).
+
 These development sources pair the original hybrid components with the [trial 1487 decoder](../trial-1487.md). They require a matching [Strix Halo Engine Lab](https://github.com/hyukudan/strix-halo-engine-lab) tree. The lab used Linux, AMD gfx1151, ROCm 7.2.4, C++20, the OpenSSL development headers and a locally modified engine tree. The public checkout of the upstream project has not been validated as a drop-in replacement.
 
 | Source | Role |

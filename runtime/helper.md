@@ -1,5 +1,7 @@
 # Build the remote draft helper
 
+Thanks to [hyukudan and the Strix Halo Engine Lab contributors](https://github.com/hyukudan/strix-halo-engine-lab) for DSpark support and the vocabulary pack. See [credits and dependencies](../CREDITS.md).
+
 The build 1132 prefill pipeline runs a helper on the front node. It supplies speculative drafts and final-layer expert work to the hub. The TP3 decoder has its own draft path. Start with the [offline preparation guide](preparation.md) and the [HIP requirements](hip/README.md).
 
 ## Vocabulary and helper inputs

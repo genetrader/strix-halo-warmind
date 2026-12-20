@@ -1,5 +1,7 @@
 # Offline preparation for Warmind 1214
 
+The checkpoint comes from [Joshua Cartu (jcartu)](https://huggingface.co/jcartu/WARMIND-1214), built on [DeepSeek V4.1 Flash 1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214). See [model, engine and research credits](../CREDITS.md).
+
 The target and draft have different representations. The target keeps the published native FP8 projections, E8M0 scales and MXFP4 expert blocks. The DSpark helper uses MXFP4 experts and Q8_0 for attention, shared and head tensors. Draft candidates are always checked by the target. Never use the helper as the target model.
 
 These commands prepare components of [trial 1459](hybrid-1459.md) on Linux. Read the [remaining runtime requirements](hip/README.md#remaining-dependencies) before downloading anything. No script here installs a service, contacts another host or downloads weights. The input is a complete local copy of the pinned checkpoint. Use Python 3.11 or newer, NumPy for the draft and a C compiler for native expert conversion.

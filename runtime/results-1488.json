@@ -1,0 +1,96 @@
+{
+  "trial": 1488,
+  "rates": {
+    "long_solo": [
+      285,
+      8.454469099873677
+    ],
+    "short_solo": [
+      190,
+      5.141833300003782
+    ],
+    "long_three": [
+      538,
+      8.586527799954638
+    ],
+    "short_three": [
+      522,
+      6.980043899733573
+    ],
+    "cold": [
+      262066,
+      244.00865315299998
+    ]
+  },
+  "request_wall": {
+    "short_solo": [
+      192,
+      5.956588699948043
+    ],
+    "short_three": [
+      576,
+      9.287914199987426
+    ],
+    "short_control": [
+      96,
+      3.0732731998432428
+    ],
+    "long_solo": [
+      288,
+      18.85433919960633
+    ],
+    "long_three": [
+      576,
+      20.00591309997253
+    ]
+  },
+  "units": "[output tokens, elapsed seconds] for decode, [input tokens, elapsed seconds] for cold prefill",
+  "cached_reference": {
+    "trial": 1487,
+    "rates": {
+      "long_solo": [
+        285,
+        7.171744999941438
+      ],
+      "short_solo": [
+        190,
+        3.54899249994196
+      ],
+      "long_three": [
+        538,
+        8.722119100159034
+      ],
+      "short_three": [
+        522,
+        6.9299127999693155
+      ]
+    },
+    "request_wall": {
+      "short_solo": [
+        192,
+        3.880446700146422
+      ],
+      "short_three": [
+        576,
+        8.570153699954972
+      ],
+      "short_control": [
+        96,
+        2.604306999826804
+      ],
+      "long_solo": [
+        288,
+        16.498441899893805
+      ],
+      "long_three": [
+        576,
+        20.908563500037417
+      ]
+    }
+  },
+  "first_tp3_token_seconds_after_cold": 103.15044660004787,
+  "checkpoint_wait_seconds": 0.0,
+  "owner_load_seconds": 57.655651699984446,
+  "verified_output_ids": 1740,
+  "accepted_positions": 4292
+}

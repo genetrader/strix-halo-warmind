@@ -1,26 +1,29 @@
-[![Warmind 1214 hybrid benchmark. Cold prefill 1,067.54 tokens/s. Active decode short 50.94 solo and 70.99 total. Near 262K 38.14 solo and 57.39 total.](assets/warmind-1459.png)](runtime/hybrid-1459.md)
+[![Warmind 1214 on three Strix Halo nodes. Trial 1488 cold prefill 1,074.00 tokens/s. Active decode short 36.95 solo and 74.78 combined, near 262K 33.71 solo and 62.66 combined. Trial 1487 cached results shown separately.](assets/warmind-1488.png)](runtime/trial-1488.md)
 
 # Warmind 1214 on three Strix Halo machines
 
-**[Trial 1487 · cached decode](runtime/trial-1487.md)** reached **53.54 solo / 75.33 combined** on short controls and **39.74 solo / 61.68 combined** near 262K, in active tokens/s. The new HIP decoder batches up to six causal rows and folds cache writes into attention. This run reopened saved prefixes. The graphic and cold benchmark below are from trial 1459.
+**[Joshua Cartu (jcartu)](https://huggingface.co/jcartu/WARMIND-1214)** published WARMIND-1214, built on [DeepSeek V4.1 Flash 1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214). Our GPU work builds on [hyukudan and the Strix Halo Engine Lab contributors](https://github.com/hyukudan/strix-halo-engine-lab). [Full credits, research influences and licenses](CREDITS.md).
 
-**Trial 1459 combines build 1132 cold prefill with the native TP3 decoder.** Two 128 GB BOSGAME M5s connect directly to a 128 GB GMKtec EVO X2 over USB4. The same three machines switch roles after prefill.
+Two 128 GB BOSGAME M5s connect to a 128 GB GMKtec EVO X2 over USB4. Build 1132 splits prompt processing between the front M5 and the downstream pair. All three machines then run the TP3 decoder with native mixed-precision weights, a staged expert router and batched causal attention.
 
-| Measured phase | Input | One stream | Three streams combined |
-|---|---|---:|---:|
-| Cold prefill | 262,066 tokens, zero reused | **1,067.54** | — |
-| Active decode | Short cached controls | **50.94** | **70.99** |
-| Active decode | 261,815–261,817 tokens | **38.14** | **57.39** |
+**[Trial 1488](runtime/trial-1488.md) processed 262,066 uncached tokens in 244.01 seconds at 1,074.00 tokens/s.** The decoder used the new checkpoints. [Trial 1487](runtime/trial-1487.md) reopened saved checkpoints with the same decoder. Each row below reports active output tokens/s. Three-stream values are aggregate.
 
-All rates are tokens/s. These are separate phases and requests in one benchmark suite. Active rates exclude startup, switching, prompt replay and drain. The near-262K coding requests averaged **16.96 solo and 26.84 combined** including replay and drain, after decoder setup. All 1,740 output token IDs across 21 responses matched the reference.
+| Decode workload | 1488 fresh run | 1487 cached run |
+|---|---:|---:|
+| Short solo | 36.95 | 53.54 |
+| Short three combined | 74.78 | 75.33 |
+| Near 262K solo | 33.71 | 39.74 |
+| Near 262K three combined | 62.66 | 61.68 |
 
-**[Trial 1470 · persistent cache restart](runtime/reopen.md)** reused up to 262,017 tokens across worker restarts. All 1,740 output IDs matched. The cold prefill stage was skipped. [Draft replay and startup measurements](runtime/trial-1468.md) explain why 1466 remains the benchmark candidate.
+The 50 solo and 75 combined goals cleared on the short cached run only. The fresh run showed longer controller delays on solo requests. Including suffix replay and drain, near-262K requests in trial 1488 averaged **15.27 solo and 28.79 combined** after setup. Each suite matched 1,740 generated token IDs and 4,292 accepted-position records. [Measurement details](runtime/trial-1488.md) · [Raw counts and times](runtime/results-1488.json) · [Earlier hybrid baseline](runtime/hybrid-1459.md).
+
+**[Trial 1470 · persistent cache restart](runtime/reopen.md)** reused up to 262,017 tokens across worker restarts. All 1,740 output IDs matched. The cold prefill stage was skipped. [Draft replay and startup measurements](runtime/trial-1468.md) compare decoder startup options.
 
 **[Trial 1466 · faster handoff](runtime/trial-1466.md)** reduced the delay between cold prefill and the first correct TP3 retrieval token from **140.87 to 101.96 seconds**. Cold prefill measured 1,073.61 tokens/s, active short solo and combined decode 49.96 / 70.79, and near-262K solo and combined 38.59 / 59.28. See the [direct loader](runtime/direct-owner.md) and [DSpark helper and vocabulary](runtime/helper.md).
 
-**[Trial 1462](runtime/trial-1462.md)** widened speculative verification at long context. Active long-context decode reached **39.74 solo / 57.77 combined**. The same requests including replay and drain measured **16.96 / 26.69**. Keep 1459 as the comparison point. [Prepare the weights and draft](runtime/preparation.md) or review the [missing runtime components](runtime/hip/README.md#remaining-dependencies) before attempting a build.
+**[Trial 1462](runtime/trial-1462.md)** widened speculative verification at long context. Active long-context decode reached **39.74 solo / 57.77 combined**. The same requests including replay and drain measured **16.96 / 26.69**. [Prepare the weights and draft](runtime/preparation.md) or review the [missing runtime components](runtime/hip/README.md#remaining-dependencies) before attempting a build.
 
-**Overlapped USB4 handoff.** Sending changed rows cut cache payload by **98.9%** for a checkpoint with a verified common base. All three machines reconstructed identical bytes. The later checkpoint took 0.875 seconds to transfer, versus 2.266 seconds in [trial 1454](runtime/hybrid-1454.md). The first matching TP3 token arrived 137.27 seconds after the cold stage ended, including engine setup.
+**[Trial 1459 · overlapped USB4 handoff](runtime/hybrid-1459.md).** Sending changed rows cut cache payload by **98.9%** for a checkpoint with a verified common base. All three machines reconstructed identical bytes. The later checkpoint took 0.875 seconds to transfer, versus 2.266 seconds in [trial 1454](runtime/hybrid-1454.md). The first matching TP3 token arrived 137.27 seconds after the cold stage ended, including engine setup.
 
 **[Hybrid recipe and timing breakdown](runtime/hybrid-1459.md) · [HIP source](runtime/hip/README.md) · [Weight preparation](runtime/preparation.md) · [Setup and downloads](SETUP.md) · [Agent prompt](SETUP.md#agent-prompt)**
 
