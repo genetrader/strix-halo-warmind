@@ -12,6 +12,8 @@
 
 All rates are tokens/s. These are separate phases and requests in one benchmark suite. Active rates exclude startup, switching, prompt replay and drain. The near-262K coding requests averaged **16.96 solo and 26.84 combined** including replay and drain, after decoder setup. All 1,740 output token IDs across 21 responses matched the reference.
 
+**[Trial 1470 · persistent cache restart](runtime/reopen.md)** reused up to 262,017 tokens across worker restarts. All 1,740 output IDs matched. The cold prefill stage was skipped. [Draft replay and startup measurements](runtime/trial-1468.md) explain why 1466 remains the benchmark candidate.
+
 **[Trial 1466 · faster handoff](runtime/trial-1466.md)** reduced the delay between cold prefill and the first correct TP3 retrieval token from **140.87 to 101.96 seconds**. Cold prefill measured 1,073.61 tokens/s, active short solo and combined decode 49.96 / 70.79, and near-262K solo and combined 38.59 / 59.28. See the [direct loader](runtime/direct-owner.md) and [DSpark helper and vocabulary](runtime/helper.md).
 
 **[Trial 1462](runtime/trial-1462.md)** widened speculative verification at long context. Active long-context decode reached **39.74 solo / 57.77 combined**. The same requests including replay and drain measured **16.96 / 26.69**. Keep 1459 as the comparison point. [Prepare the weights and draft](runtime/preparation.md) or review the [missing runtime components](runtime/hip/README.md#remaining-dependencies) before attempting a build.
@@ -22,7 +24,7 @@ All rates are tokens/s. These are separate phases and requests in one benchmark 
 
 > **Reproduction status.** This is a development package. It includes selected HIP sources, native FP8 and MXFP4 preparation, DSpark conversion, sparse view and Engram builders, prefill partitions and a TP3 shard writer, KV utilities, setup checks and benchmarks. A fresh clone still needs additional runtime components to serve the model. See the [remaining dependencies](runtime/hip/README.md#remaining-dependencies) before downloading weights.
 
-**Verified on an M5** · 32 offline tests passed on Linux. The four HIP translation units compiled with ROCm 7.2.4 against the lab engine headers. The [native converter](runtime/hybrid-1454.md#offline-expert-preparation) reproduced the original layer 20 gate, up and down files by SHA-256.
+**Verified on an M5** · 35 offline tests passed on Linux. The four HIP translation units compiled with ROCm 7.2.4 against the lab engine headers. The [native converter](runtime/hybrid-1454.md#offline-expert-preparation) reproduced the original layer 20 gate, up and down files by SHA-256.
 
 ## Earlier single-engine baselines
 
