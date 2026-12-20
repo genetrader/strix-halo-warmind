@@ -1,0 +1,48 @@
+{
+  "trial": 1459,
+  "units": "Each pair is [tokens, seconds]. Decode is pooled across runs, counting only the active interval.",
+  "rates": {
+    "cold": [
+      262066,
+      245.486951862
+    ],
+    "short_solo": [
+      190,
+      3.72973160026595
+    ],
+    "short_three": [
+      522,
+      7.353304900228977
+    ],
+    "long_solo": [
+      285,
+      7.4733266001567245
+    ],
+    "long_three": [
+      530,
+      9.23467310029082
+    ]
+  },
+  "delta": {
+    "trials": [
+      1454,
+      1459
+    ],
+    "base_tokens": 261632,
+    "checkpoint_tokens": 262017,
+    "full_bytes": 331765356,
+    "changed_bytes": 3678828,
+    "full_seconds": 2.266,
+    "changed_seconds": 0.875
+  },
+  "timings_seconds": {
+    "from_cold_stage_end": {
+      "both_caches_ready": 13.703,
+      "decoder_dispatch": 100.391,
+      "first_matching_token": 137.27,
+      "all_retrieval_complete": 148.086
+    },
+    "wait_for_conversion_after_tp3_setup": 0.0,
+    "tp3_owner_load_and_calibrate": 82.5436961
+  }
+}

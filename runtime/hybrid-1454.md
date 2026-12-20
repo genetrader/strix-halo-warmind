@@ -47,7 +47,7 @@ The first command after the tests produces three 2,406,481,920-byte files. The r
 | 1, EVO | 768–1,535 | 1,920–3,199 | 2,205,941,760 |
 | 2, peer M5 | 1,536–2,303 | 3,200–5,119 | 2,506,752,000 |
 
-For layer 20 the original full gate SHA-256 was **a4f4eb1ed8880a10ac312b43783fec11a8698ae698300376a9921d24e851eee2**. The new standalone wrapper has passed synthetic checks. A full fresh snapshot conversion and deployment remain to be verified.
+For layer 20 the original full gate SHA-256 was **a4f4eb1ed8880a10ac312b43783fec11a8698ae698300376a9921d24e851eee2**. The standalone wrapper reproduced all three original layer 20 native hashes on an M5. All three rank file hashes matched independent slices read from the original native files. After generating both sets from the repository root, check the six files with **sha256sum -c runtime/layer20.sha256** using the [published checksums](layer20.sha256). The layer 24 source offset map also matched the lab map byte for byte. A complete 40-layer conversion and clean deployment remain unverified.
 
 ## Incremental transfer experiment
 

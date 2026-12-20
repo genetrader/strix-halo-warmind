@@ -1,6 +1,6 @@
 # Set up a three-node Warmind test
 
-**Start here before downloading weights.** You can check the network, generate role-specific commands, verify prepared artifacts and benchmark a compatible server today. A clean machine cannot yet reproduce trials 1132 or 1454 from this repository alone. The missing piece is the custom inference runtime and its preparation pipeline. [Copy the agent prompt](#agent-prompt) if you want help checking your setup.
+**Start here before downloading weights.** You can check the network, generate role-specific commands, verify prepared artifacts and benchmark a compatible server today. A clean machine cannot yet reproduce trials 1132, 1454 or 1459 from this repository alone. The missing piece is the custom inference runtime and its preparation pipeline. [Copy the agent prompt](#agent-prompt) if you want help checking your setup.
 
 ## 1. Get the tools
 
@@ -52,7 +52,7 @@ On both ends of each link, follow the [USB4 check](runtime/README.md#check-both-
 
 ### What runs in custom GPU code
 
-The measured build uses custom HIP kernels for FP8 projections, routed expert gate/up and down operations, and attention index scoring. It preserves the native FP8 and MXFP4 weight formats. The front batches 4,096 prompt rows and reuses layer-zero query results for repeated tokens. Workers batch 2,048 expert rows and run packed projections in two 1,024-row tiles. The front reuses two 160 MiB transfer buffers. These last scheduling and transport changes also require engine code. [Measurements and limitations](runtime/results-1132.md) cover the full hybrid run. True three-way tensor parallel decode was a separate experiment.
+The measured build uses custom HIP kernels for FP8 projections, routed expert gate/up and down operations, and attention index scoring. It preserves the native FP8 and MXFP4 weight formats. The front batches 4,096 prompt rows and reuses layer-zero query results for repeated tokens. Workers batch 2,048 expert rows and run packed projections in two 1,024-row tiles. The front reuses two 160 MiB transfer buffers. These last scheduling and transport changes also require engine code. [Measurements and limitations](runtime/results-1132.md) cover the full hybrid run. The [combined 1459 suite](runtime/hybrid-1459.md) passes the processed prompt to a separate TP3 decoder and overlaps cache conversion with weight loading.
 
 ## 4. Optional source download for a prepared toolchain
 
@@ -87,7 +87,7 @@ export MODEL_ID=Warmind-1214-Native-Strix-3
 ## Agent prompt
 
 ```text
-Help me evaluate https://github.com/genetrader/strix-halo-warmind for the combined trial 1454 on three AMD Strix Halo machines. Read SETUP.md, runtime/hybrid-1454.md and runtime/hip/README.md first. Distinguish build 1132 prefill from the TP3 decoder and identify any missing source and artifacts. Work only on the machines I identify. Start with read-only checks of Ubuntu, GPU architecture, HIP runtime, storage, memory, and both USB4 paths. Keep active services running. Report the front, hub and peer roles and both negotiated link directions.
+Help me evaluate https://github.com/genetrader/strix-halo-warmind for the combined trial 1459 on three AMD Strix Halo machines. Read SETUP.md, runtime/hybrid-1459.md, runtime/hybrid-1454.md and runtime/hip/README.md first. Distinguish build 1132 prefill from the TP3 decoder and identify any missing source and artifacts. Work only on the machines I identify. Start with read-only checks of Ubuntu, GPU architecture, HIP runtime, storage, memory, and both USB4 paths. Keep active services running. Report the front, hub and peer roles and both negotiated link directions.
 
 Run the repository tests and print the trial 1132 plans using my hub addresses. Inventory the engine binaries, custom HIP build, preparation tools, draft helper, vocabulary, model files and markers. Check hashes and sizes where available. If anything is missing, list exactly what is missing and stop before large downloads or service changes. Never invent a release URL, create dummy weights, expose secrets or claim an upstream build reproduces this recipe.
 

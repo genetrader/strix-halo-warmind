@@ -52,6 +52,43 @@ class Handoff(unittest.TestCase):
                      for side in ("left", "left", "right")]
             self.assertEqual(sum(sizes), d[key])
 
+    def test_overlap(self):
+        from contextlib import nullcontext
+        from runtime.overlap import overlap
+        from threading import Event
+        from dataclasses import replace
+
+        owner_ready = Event()
+        ids = list(range(1200))
+        def convert(end):
+            self.assertTrue(owner_ready.wait(5))
+            digest = hashlib.sha256(kv.pack(ids[:end])).hexdigest()
+            return kv.Prefix(kv.FORMAT, 1024, end, digest, "0"*64, 1, *(["1"*64]*4))
+
+        def load():
+            owner_ready.set()
+            return nullcontext("owner")
+
+        def dispatch(owner, jobs):
+            self.assertEqual(owner, "owner")
+            return [(prefix.end, len(tail)) for prefix, tail in jobs]
+
+        changed = ids.copy()
+        changed[1100] += 1
+        out, _ = overlap(convert, load, dispatch, [1025, 1153], [ids, changed])
+        self.assertEqual(out, [(1153, 47), (1025, 175)])
+        with self.assertRaises(ValueError):
+            overlap(lambda n: replace(convert(n), parent=str(n%10)*64), load,
+                    dispatch, [1025, 1153], [ids])
+        with self.assertRaises(ValueError):
+            overlap(convert, load, dispatch, [1025], [[0]*1200])
+
+    def test_1459(self):
+        data = json.loads((Path(__file__).parent / "runtime/results-1459.json").read_text())
+        rates = {k:round(n/t, 2) for k,(n,t) in data["rates"].items()}
+        self.assertEqual(rates, dict(cold=1067.54, short_solo=50.94, short_three=70.99,
+                                     long_solo=38.14, long_three=57.39))
+
     def test_row_coverage(self):
         totals = [0,0,0]
         for name, _ in prep.PROJECTIONS:

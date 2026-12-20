@@ -19,7 +19,7 @@ bash runtime/hip/compile.sh --check
 bash runtime/hip/compile.sh --objects ./warmind-objects
 ~~~
 
-Set GCC_TOOLCHAIN for a private GCC installation or HIP_CLANG for a different compiler path. The script checks syntax by default only when passed --check. The objects command requires a new directory. The four units have passed the syntax check against the matching lab headers. Warnings included deprecated OpenSSL SHA interfaces. Object generation alone does not produce executables. The two prefill objects are separate role variants. The decoder link used the linker option -Wl,--wrap=hipMemcpy.
+Set GCC_TOOLCHAIN for a private GCC installation or HIP_CLANG for a different compiler path. Use --check for a syntax-only pass. The objects command requires a new directory. All four exported units passed syntax checks and compiled to ELF objects on a BOSGAME M5 with the matching lab headers and ROCm 7.2.4. Warnings included deprecated OpenSSL SHA interfaces. Object generation alone does not produce executables. The two prefill objects are separate role variants. The decoder link used the linker option -Wl,--wrap=hipMemcpy.
 
 ## Network settings for the exported TP3 workers
 

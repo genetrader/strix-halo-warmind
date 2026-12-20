@@ -1,5 +1,7 @@
 # Runtime reference for trials 933, 994 and 1132
 
+For the latest combined workflow, see [trial 1459](hybrid-1459.md) and the [GPU source inventory](hip/README.md). The planner covers prefill only for that workflow.
+
 This tool prints the command for one role. It does not install software or change the machine. The original executable SHA-256 digests for all three builds are in [plan.py](plan.py). They were checked against the benchmark artifacts. A rebuild may have a different digest.
 
 Run the examples below from the runtime directory. The planner defaults to 933. Use `--build 1132` for the [recommended hybrid reference](results-1132.md) or `--build 994` for the previous version. These are documentation addresses. Replace them with the hub addresses on the two separate USB4 networks.

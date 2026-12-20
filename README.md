@@ -1,22 +1,24 @@
-[![Warmind 1214 hybrid benchmark. Cold prefill 1,066.61 tokens/s. Active decode short 50.74 solo and 67.72 total. Near 262K 37.80 solo and 57.31 total.](assets/warmind-1454.png)](runtime/hybrid-1454.md)
+[![Warmind 1214 hybrid benchmark. Cold prefill 1,067.54 tokens/s. Active decode short 50.94 solo and 70.99 total. Near 262K 38.14 solo and 57.39 total.](assets/warmind-1459.png)](runtime/hybrid-1459.md)
 
 # Warmind 1214 on three Strix Halo machines
 
-**Trial 1454 combines build 1132 cold prefill with the native TP3 decoder.** Two 128 GB BOSGAME M5s connect directly to a 128 GB GMKtec EVO X2 over USB4. The same three machines switch roles after prefill.
+**Trial 1459 combines build 1132 cold prefill with the native TP3 decoder.** Two 128 GB BOSGAME M5s connect directly to a 128 GB GMKtec EVO X2 over USB4. The same three machines switch roles after prefill.
 
 | Measured phase | Input | One stream | Three streams combined |
 |---|---|---:|---:|
-| Cold prefill | 262,066 tokens, zero reused | **1,066.61** | — |
-| Active decode | Short cached controls | **50.74** | **67.72** |
-| Active decode | 261,815–261,817 tokens | **37.80** | **57.31** |
+| Cold prefill | 262,066 tokens, zero reused | **1,067.54** | — |
+| Active decode | Short cached controls | **50.94** | **70.99** |
+| Active decode | 261,815–261,817 tokens | **38.14** | **57.39** |
 
-All rates are tokens/s. These are separate phases and requests in one benchmark suite. Active rates exclude startup, switching, prompt replay and drain. The near-262K coding requests averaged **16.58 solo and 26.84 combined** including replay and drain, after decoder setup. All 1,740 output token IDs across 21 responses matched the reference.
+All rates are tokens/s. These are separate phases and requests in one benchmark suite. Active rates exclude startup, switching, prompt replay and drain. The near-262K coding requests averaged **16.96 solo and 26.84 combined** including replay and drain, after decoder setup. All 1,740 output token IDs across 21 responses matched the reference.
 
-**Separate USB4 test.** Sending changed rows cut cache payload by **98.9%** for a checkpoint with a verified common base. All three machines reconstructed identical bytes. Transfer time went from 2.266 to 1.125 seconds.
+**Overlapped USB4 handoff.** Sending changed rows cut cache payload by **98.9%** for a checkpoint with a verified common base. All three machines reconstructed identical bytes. The later checkpoint took 0.875 seconds to transfer, versus 2.266 seconds in [trial 1454](runtime/hybrid-1454.md). The first matching TP3 token arrived 137.27 seconds after the cold stage ended, including engine setup.
 
-**[Hybrid recipe and timing breakdown](runtime/hybrid-1454.md) · [HIP source](runtime/hip/README.md) · [Setup and downloads](SETUP.md) · [Agent prompt](SETUP.md#agent-prompt)**
+**[Hybrid recipe and timing breakdown](runtime/hybrid-1459.md) · [HIP source](runtime/hip/README.md) · [Setup and downloads](SETUP.md) · [Agent prompt](SETUP.md#agent-prompt)**
 
 > **Reproduction status.** This is a development package. It includes selected HIP sources, an MXFP4 expert converter and TP3 shard writer, KV utilities, setup checks and benchmarks. A fresh clone still needs additional runtime components to serve the model. See the [remaining dependencies](runtime/hip/README.md#remaining-dependencies) before downloading weights.
+
+**Verified on an M5** · 20 offline tests passed on Linux. The four HIP translation units compiled with ROCm 7.2.4 against the lab engine headers. The [native converter](runtime/hybrid-1454.md#offline-expert-preparation) reproduced the original layer 20 gate, up and down files by SHA-256.
 
 ## Earlier single-engine baselines
 
