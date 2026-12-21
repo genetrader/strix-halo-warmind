@@ -1,5 +1,7 @@
 # Set up a three-node Warmind test
 
+[Current 1132 serving configuration and experimental 1701/1704 recipe](runtime/trial-1701.md)
+
 The checkpoint comes from [Joshua Cartu (jcartu)](https://huggingface.co/jcartu/WARMIND-1214), built on [DeepSeek V4.1 Flash 1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214). See [model, engine and research credits](CREDITS.md).
 
 **Start here before downloading weights.** You can check the network, generate role-specific commands, verify prepared artifacts and benchmark a compatible server today. A clean machine cannot yet reproduce the full hybrid benchmark, including trial 1488, from this repository alone. The remaining work includes linking the prefill and decode runtimes, preparing their working directories and orchestrating the three nodes. [Copy the agent prompt](#agent-prompt) if you want help checking your setup.

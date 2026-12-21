@@ -1,10 +1,28 @@
-[![Warmind 1214 on three Strix Halo nodes. Trial 1488 cold prefill 1,074.00 tokens/s. Active decode short 36.95 solo and 74.78 combined, near 262K 33.71 solo and 62.66 combined. Trial 1487 cached results shown separately.](assets/warmind-1488.png)](runtime/trial-1488.md)
+[![Three Strix Halo nodes. Trial 1701 cold prefill 1072.12 tok/s, short active 47.60 solo and 75.74 combined. Trial 1704 cached short 53.10 and 72.12.](assets/warmind-1701.png)](runtime/trial-1701.md)
 
 # Warmind 1214 on three Strix Halo machines
 
 **[Joshua Cartu (jcartu)](https://huggingface.co/jcartu/WARMIND-1214)** published WARMIND-1214, built on [DeepSeek V4.1 Flash 1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214). Our GPU work builds on [hyukudan and the Strix Halo Engine Lab contributors](https://github.com/hyukudan/strix-halo-engine-lab). [Full credits, research influences and licenses](CREDITS.md).
 
 Two 128 GB BOSGAME M5s connect to a 128 GB GMKtec EVO X2 over USB4. Build 1132 splits prompt processing between the front M5 and the downstream pair. All three machines then run the TP3 decoder with native mixed-precision weights, a staged expert router and batched causal attention.
+
+## Current recipe
+
+[**Hybrid setup, timing and limitations**](runtime/trial-1701.md) · [Downloads and setup](SETUP.md) · [Benchmark data](runtime/results-1701.json) · [Rolling checkpoint selection](runtime/rolling.py)
+
+**General chat uses build 1132.** The original 1132 benchmarks reached 1,069.12 tok/s cold prefill and 39.55 solo / 50.57 three combined on separate coding tests. Our deployment 1705 uses this engine for ordinary chat. **The faster experimental path switches to TP3 decode using verified checkpoints.** A new user still needs the native engine and orchestration. The benchmark runner cannot take arbitrary chat prompts directly into TP3.
+
+| Tokens per second | 1701 fresh | 1704 cached |
+|---|---:|---:|
+| Cold prefill, 262,066 tokens | 1,072.12 | Skipped |
+| Short solo | 47.60 | 53.10 |
+| Short three combined | 75.74 | 72.12 |
+| Near 262K solo | 42.41 | 41.14 |
+| Near 262K three combined | 63.01 | 63.61 |
+
+Both runs matched 1,740 output IDs and 6,666 checked positions each. Active decode excludes setup, suffix replay and drain. The first TP3 retrieval token arrived 48.49 seconds after cold processing ended in 1701. Trial 1704 admitted two saved conversations while the first request was active.
+
+## Earlier hybrid results
 
 **[Trial 1488](runtime/trial-1488.md) processed 262,066 uncached tokens in 244.01 seconds at 1,074.00 tokens/s.** The decoder used the new checkpoints. [Trial 1487](runtime/trial-1487.md) reopened saved checkpoints with the same decoder. Each row below reports active output tokens/s. Three-stream values are aggregate.
 

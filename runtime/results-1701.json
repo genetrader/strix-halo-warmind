@@ -1,0 +1,51 @@
+{
+  "trial": 1701,
+  "rates": {
+    "cold": [
+      262066,
+      244.436205291
+    ],
+    "short_solo": [
+      190,
+      3.9916
+    ],
+    "short_three": [
+      522,
+      6.8917
+    ],
+    "long_solo": [
+      285,
+      6.720112500013784
+    ],
+    "long_three": [
+      538,
+      8.538715099915862
+    ]
+  },
+  "cached_reference": {
+    "trial": 1704,
+    "rates": {
+      "short_solo": [
+        190,
+        3.5781
+      ],
+      "short_three": [
+        522,
+        7.2379
+      ],
+      "long_solo": [
+        285,
+        6.927430800162256
+      ],
+      "long_three": [
+        538,
+        8.457385000074282
+      ]
+    }
+  },
+  "units": [
+    "token_count",
+    "elapsed_seconds"
+  ],
+  "note": "Active intervals. Short decode time rounded to 0.1 ms. Three is aggregate. No cold run for 1704."
+}

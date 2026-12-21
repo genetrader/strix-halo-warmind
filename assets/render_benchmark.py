@@ -2,7 +2,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json
 root=Path(__file__).resolve().parents[1]
-m=json.loads((root/'runtime/results-1488.json').read_text())
+m=json.loads((root/'runtime/results-1701.json').read_text())
 def cached(k):
  n,t=m['cached_reference']['rates'][k]
  return f'{n/t:,.2f}'
@@ -32,7 +32,7 @@ i{display:inline-block;width:13px;height:13px;margin:0 8px 0 15px;border-radius:
 footer{padding-top:23px;border-top:1px solid #34465a;display:flex;align-items:center;gap:23px}
 footer b{font-size:37px;letter-spacing:-1px;color:#68ecd3}
 footer .note{font-size:18px}.fine{font-size:17px;color:#a8bbd4;margin-top:18px}
-</style><main><header><div class="tag">Strix Halo &nbsp; / &nbsp; Three-node hybrid &nbsp; / &nbsp; Trial 1488</div>
+</style><main><header><div class="tag">Strix Halo &nbsp; / &nbsp; Three-node hybrid &nbsp; / &nbsp; TP3 experiments</div>
 <h1>Warmind <span>1214</span></h1><div class="sub">3 × 128 GB &nbsp; · &nbsp; Native mixed precision &nbsp; · &nbsp; USB4</div>
 <svg viewBox="0 0 470 160" width="470" height="160">
 <defs><g id="box">
@@ -59,8 +59,8 @@ h+='''</svg></header>
 .name{font-size:20px;color:#dee9f4}
 footer{display:block;padding-top:19px}
 </style>
-<div class="content"><div><div class="label">Cold prefill · 1488</div><div class="number">'''+rate('cold')+'''</div><div class="note">tokens/s<br>262,066 uncached tokens</div></div>
-<div class="chart"><div class="rates"><div class="cap">DECODE · TOK/S</div><div class="cap" style="color:#61ddce">1488 · FRESH</div><div class="cap" style="color:#bbaaff">1487 · CACHED</div>'''
+<div class="content"><div><div class="label">Cold prefill · 1701</div><div class="number">'''+rate('cold')+'''</div><div class="note">tokens/s<br>262,066 uncached tokens</div></div>
+<div class="chart"><div class="rates"><div class="cap">DECODE · TOK/S</div><div class="cap" style="color:#61ddce">1701 · FRESH</div><div class="cap" style="color:#bbaaff">1704 · CACHED</div>'''
 for key,label in [('short','Short context'),('long','262K context')]:
  h+=f'<div class="ctx">{label}</div>'
  for k,name in [('solo','Single stream'),('three','3 streams total')]:
@@ -69,7 +69,7 @@ for key,label in [('short','Short context'),('long','262K context')]:
    v=fn(key+'_'+k)
    h+=f'<div class="val"><span class="c{i}" style="width:{float(v)*1.33}px"></span>{v}</div>'
 h+='''</div></div></div><footer>
-<div class="note" style="font-size:18px">1488 built new checkpoints. 1487 reopened saved ones. Active decode excludes setup, replay and drain.</div>
+<div class="note" style="font-size:18px">1701 processed a new prompt. 1704 reused checkpoints. Active rates exclude setup, replay and drain.</div>
 <div style="font: bold 17px Consolas;color:#cfdfef;margin-top:14px">WARMIND · Joshua Cartu (jcartu) &nbsp; / &nbsp; Base · DeepSeek &nbsp; / &nbsp; Engine · hyukudan &amp; contributors</div>
 </footer></main>'''
 with sync_playwright() as p:
@@ -77,5 +77,5 @@ with sync_playwright() as p:
  page=b.new_page(viewport={'width':1280,'height':800},device_scale_factor=2)
  page.set_content(h)
  assert page.evaluate("Array.from(document.querySelectorAll('.val')).every(el => el.scrollWidth <= el.clientWidth && el.querySelector('span').offsetWidth > 0)")
- page.locator('main').screenshot(path=str(root/'assets/warmind-1488.png'))
+ page.locator('main').screenshot(path=str(root/'assets/warmind-1701.png'))
  b.close()
